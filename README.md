@@ -1,5 +1,7 @@
 # ESP32 – Nely 240x128 LCD (T6963C)
 
+**Working prototype · firmware 0.0.7** — [Bench schematic](hardware/schematics/Nely-0.0.2.svg) · [Wiring and measurements](docs/bench-0.0.7.md) · [PlatformIO project](firmware/Nely_ESP32/)
+
 ![Status](https://img.shields.io/badge/Status-Work%20in%20Progress-orange)
 ![Platform](https://img.shields.io/badge/Platform-ESP32-blue)
 ![Controller](https://img.shields.io/badge/Controller-T6963CFG-green)
@@ -44,11 +46,11 @@ All findings are based on physical hardware inspection, component identification
 | Contrast control analysis | 🟡 In progress |
 | LED backlight characterization | 🟡 In progress |
 | Temperature sensor identification | 🟡 In progress |
-| ESP32 GPIO assignment | ✅ Planned |
+| ESP32 GPIO assignment | ✅ Tested |
 | Logic-level compatibility | 🟡 Under evaluation |
-| Initial test firmware | 🟡 Prepared |
-| Hardware communication test | ⬜ Pending |
-| Graphical rendering | ⬜ Pending |
+| Initial test firmware | ✅ Tested |
+| Hardware communication test | ✅ RAM 16/16 |
+| Graphical rendering | ✅ Visual test passed |
 | Long-term stability testing | ⬜ Pending |
 
 ## Hardware Specifications
@@ -70,7 +72,7 @@ All findings are based on physical hardware inspection, component identification
 | Originally populated contacts | 18 |
 | Target platform | ESP32 DevKit V1 |
 | Target framework | Arduino |
-| Graphics library | U8g2 |
+| Graphics library | Direct T6963C driver |
 
 ## Hardware Architecture
 
@@ -131,7 +133,7 @@ The following pin assignment was reconstructed through continuity measurements b
 | 1 | FG | Frame ground | Confirmed |
 | 2 | GND | Logic ground | Confirmed |
 | 3 | VCC | +5 V logic supply | Confirmed |
-| 4 | V0 | Contrast control | Partially verified |
+| 4 | V0 | Contrast control | Bench tested |
 | 5 | /WR | Write enable | Confirmed |
 | 6 | /RD | Read enable | Confirmed |
 | 7 | /CE | Chip enable | Confirmed |
@@ -146,8 +148,8 @@ The following pin assignment was reconstructed through continuity measurements b
 | 16 | D6 | Data bit 6 | Confirmed |
 | 17 | D7 | Data bit 7 | Confirmed |
 | 18 | FS1 | Font select | Confirmed |
-| 19 | — | Unused in original installation | Unpopulated |
-| 20 | — | Unused in original installation | Unpopulated |
+| 19 | LED_A | Backlight input | Bench tested |
+| 20 | VEE | Negative output | Measured |
 
 ### Connector Orientation
 
@@ -166,7 +168,7 @@ FS1 is accessible through CN1 pin 18.
 | LOW | LOW | 8 × 8 | 30 |
 | LOW | HIGH | 6 × 8 | 40 |
 
-The initial firmware will use the 8 × 8 configuration.
+The default test uses the 8 × 8 configuration.
 
 ## Internal Power Supply
 
@@ -329,9 +331,9 @@ A possible application is temperature-dependent LCD contrast compensation.
 
 The selected development platform is an ESP32 DevKit V1 with 30 pins and USB-C connectivity.
 
-The initial implementation uses a write-only 8-bit parallel interface.
+The prototype uses an 8-bit bidirectional bus. See [the circuit and limitations](docs/bench-0.0.7.md) before wiring.
 
-### Planned GPIO Assignment
+### Bench GPIO Assignment
 
 | Display signal | CN1 | ESP32 |
 |---|---:|---|
@@ -339,7 +341,7 @@ The initial implementation uses a write-only 8-bit parallel interface.
 | VCC | 3 | External 5 V |
 | V0 | 4 | External contrast circuitry |
 | /WR | 5 | GPIO 18 |
-| /RD | 6 | +5 V |
+| /RD | 6 | GPIO 4 via 1 kΩ |
 | /CE | 7 | GPIO 19 |
 | C/D | 8 | GPIO 21 |
 | /RESET | 9 | GPIO 22 |
@@ -353,57 +355,11 @@ The initial implementation uses a write-only 8-bit parallel interface.
 | D7 | 17 | GPIO 23 |
 | FS1 | 18 | GND |
 
-The GPIO assignment is currently a proposed configuration.
-
-Hardware verification is pending.
-
-### Logic-Level Compatibility
-
-The ESP32 operates at 3.3 V logic levels, while the T6963CFG operates from a 5 V supply.
-
-According to the Toshiba datasheet, the minimum HIGH input voltage is VDD − 2.2 V.
-
-At a nominal 5 V supply, this corresponds to 2.8 V.
-
-The intended implementation will evaluate the use of 74HCT245 buffers for reliable 3.3 V to 5 V signal conversion.
-
-> [!WARNING]
-> ESP32 GPIOs are not 5 V tolerant. Existing test connections to the 5 V supply must be removed from any signal subsequently driven by the ESP32.
+The eight data lines each have a 5.07 kΩ series resistor and a 10 kΩ pull-down at the ESP32. /RD has a 10 kΩ pull-up to ESP 3V3 on the LCD side. Keep VEE isolated from logic.
 
 ## Firmware
 
-The initial firmware is based on the Arduino framework and the U8g2 graphics library.
-
-The selected display constructor is:
-
-```cpp
-U8G2_T6963_240X128_F_8080
-```
-
-### Initial Firmware Features
-
-- GPIO output verification
-- Hardware reset
-- LCD initialization
-- Full framebuffer operation
-- Graphical test patterns
-- Text rendering
-- Checkerboard pattern
-- Animated position indicator
-- Runtime counter
-- Serial diagnostic output
-
-### Serial Commands
-
-| Command | Function |
-|---|---|
-| `p` | Sequential GPIO test with LCD disconnected |
-| `t` | Start LCD initialization and graphical test |
-| `r` | Reinitialize the LCD during an active test |
-
-Serial communication is configured for 115200 baud.
-
-The initial firmware has been prepared. Target compilation and physical display operation remain pending verification.
+The [PlatformIO project](firmware/Nely_ESP32/) uses the Arduino framework and direct T6963C commands. Upload at 57600 baud, then open the serial monitor at 115200 baud. Start with `status`, `scan` and `ram`. The RAM test disables the screen and writes 16 test bytes. Run `bars`, `checker` or `text` to enable display output.
 
 ## Development Hardware
 
@@ -412,7 +368,7 @@ The initial firmware has been prepared. Target compilation and physical display 
 | ESP32 DevKit V1 | Main controller |
 | BENNING MM 3 | Electrical measurements |
 | ELEGOO power supply module | 5 V and 3.3 V supply |
-| 10 kΩ potentiometer | Experimental contrast adjustment |
+| 100 kΩ W104 trimmer + 10 kΩ series | Contrast adjustment |
 | Assorted resistors | Current limiting and bias testing |
 | KY-040 rotary encoder | Future user interface |
 | Breadboard | Prototype assembly |
@@ -453,19 +409,19 @@ The initial firmware has been prepared. Target compilation and physical display 
 - [x] Define preliminary GPIO assignment
 - [x] Prepare initial firmware
 - [ ] Verify logic-level compatibility
-- [ ] Verify firmware compilation
-- [ ] Perform GPIO output tests
-- [ ] Assemble the complete interface
-- [ ] Establish LCD communication
-- [ ] Render the first graphical test image
+- [x] Verify firmware compilation
+- [x] Perform GPIO output tests
+- [x] Assemble the complete interface
+- [x] Establish LCD communication
+- [x] Render the first graphical test image
 
 ### Phase 5 – Functional Validation
 
 - [ ] Full-screen pixel verification
 - [ ] Data-line integrity testing
-- [ ] Text rendering
-- [ ] Graphics rendering
-- [ ] Contrast adjustment
+- [x] Text rendering
+- [x] Graphics rendering
+- [x] Contrast adjustment
 - [ ] Refresh rate measurements
 - [ ] Power consumption measurements
 - [ ] Repeated power-cycle testing
@@ -555,4 +511,4 @@ This project is not affiliated with Nely Tech, Toshiba, Espressif or any other c
 
 **Project status:** Active development and hardware investigation.
 
-**Current milestone:** Establishing functional ESP32 communication and validating LCD contrast control.
+**Current milestone** — Bench rendering confirmed. PCB qualification remains open.

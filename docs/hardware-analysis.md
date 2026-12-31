@@ -1,5 +1,7 @@
 # Hardware Analysis
 
+> **Bench update** — [Firmware 0.0.7 wiring and test results](bench-0.0.7.md) supersede earlier proposals and pending status entries below. CN1.20 supplies VEE. /RD uses D4. The prototype passed 16 RAM comparisons and rendered text and graphics.
+
 ## 1. Overview
 
 This document describes the initial hardware investigation of the Nely NT-G2401281A-FFSESW-NY graphical LCD module.

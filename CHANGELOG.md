@@ -9,6 +9,13 @@ Future firmware releases will follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Bench milestone · firmware 0.0.7
+
+- Document the bidirectional interface, CN1.20 negative output and revised contrast wiring.
+- Record 20/20 ready samples, 16/16 RAM comparisons and successful visual tests in [the bench report](docs/bench-0.0.7.md).
+
+## Earlier investigation notes
+
 ### Added
 
 #### Hardware Investigation

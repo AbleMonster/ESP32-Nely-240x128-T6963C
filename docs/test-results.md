@@ -1,5 +1,7 @@
 # Test Results and Investigation Log
 
+> **Bench update** — [Firmware 0.0.7 wiring and test results](bench-0.0.7.md) supersede earlier proposals and pending status entries below. CN1.20 supplies VEE. /RD uses D4. The prototype passed 16 RAM comparisons and rendered text and graphics.
+
 ## 1. Overview
 
 This document provides a consolidated record of the hardware investigation,

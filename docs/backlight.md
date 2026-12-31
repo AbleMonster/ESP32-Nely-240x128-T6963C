@@ -1,5 +1,7 @@
 # LED Backlight Investigation
 
+> **Bench update** — [Firmware 0.0.7 wiring and test results](bench-0.0.7.md) supersede earlier proposals and pending status entries below. CN1.20 supplies VEE. /RD uses D4. The prototype passed 16 RAM comparisons and rendered text and graphics.
+
 > [!IMPORTANT]
 > The latest bench test used the original A/K cable and a 10 Ω external resistor.
 > The measured 0.610 V across that resistor implies approximately 61 mA.

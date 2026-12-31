@@ -1,5 +1,7 @@
 # Connector Pinout and Interface Reconstruction
 
+> **Bench update** — [Firmware 0.0.7 wiring and test results](bench-0.0.7.md) supersede earlier proposals and pending status entries below. CN1.20 supplies VEE. /RD uses D4. The prototype passed 16 RAM comparisons and rendered text and graphics.
+
 ## 1. Overview
 
 This document describes the reconstruction and electrical verification of the display module interface.
@@ -70,7 +72,7 @@ When looking at the rear PCB with the connector located at the bottom:
 | 1 | FG | — | Frame ground | Confirmed |
 | 2 | VSS | Supply | Logic ground | Confirmed |
 | 3 | VDD | Supply | +5 V logic supply | Confirmed |
-| 4 | V0 | Analog input | Probable contrast control | Partially verified |
+| 4 | V0 | Analog input | Contrast control | Bench tested |
 | 5 | /WR | Input | Write enable | Confirmed |
 | 6 | /RD | Input | Read enable | Confirmed |
 | 7 | /CE | Input | Chip enable | Confirmed |
@@ -86,7 +88,7 @@ When looking at the rear PCB with the connector located at the bottom:
 | 17 | D7 | Bidirectional | Data bit 7 | Confirmed |
 | 18 | FS1 | Input | Font selection | Confirmed |
 | 19 | — | — | Unpopulated | Unused |
-| 20 | — | — | Unpopulated | Unused |
+| 20 | VEE | Output | Negative bias supply | Measured |
 
 Signal directions are specified from the display module's perspective.
 
@@ -255,7 +257,7 @@ Active LOW read control signal.
 
 Allows the host controller to read status information and display memory.
 
-The initial ESP32 implementation will use write-only communication.
+Firmware 0.0.7 reads and writes the bus.
 
 #### /CE – Chip Enable
 
@@ -318,7 +320,7 @@ With the rear PCB facing upwards and CN1 located at the bottom, the data vias pr
 
 The data bus is electrically bidirectional.
 
-The initial firmware configuration will prevent read operations by holding /RD HIGH.
+D4 controls /RD through a 1 kΩ resistor.
 
 ## 10. Font Selection – CN1 Pin 18
 
@@ -349,7 +351,7 @@ Since FS0 is permanently connected to logic ground, two configurations are avail
 
 The initial firmware will use the 8 × 8 configuration.
 
-## 11. Unused Connector Positions
+## 11. Originally unpopulated positions
 
 ### CN1 Pin 19
 
@@ -368,11 +370,11 @@ The measured resistance is consistent with the parallel combination of R17 and R
 |---|---:|
 | CN1 pin 20 → LED cathode | >200 Ω |
 
-The complete electrical function of pin 20 remains unverified.
+Pin 20 is VEE, the negative bias output.
 
 Neither position was populated or externally connected in the original installation.
 
-Both positions will remain unused during ESP32 integration.
+Pin 20 now feeds the contrast trimmer through 10 kΩ.
 
 ## 12. Secondary Connector – CN2
 
@@ -416,7 +418,7 @@ A separate red and black cable pair is routed into the display assembly.
 
 This connection will remain unused during initial controller testing.
 
-## 14. Proposed ESP32 Interface
+## 14. Bench ESP32 Interface
 
 ### 14.1 Target Hardware
 
@@ -428,10 +430,10 @@ This connection will remain unused during initial controller testing.
 | Logic voltage | 3.3 V |
 | Display supply | External 5 V |
 | Communication | 8-bit parallel |
-| Operating mode | Write-only |
-| Required GPIOs | 12 |
+| Operating mode | Bidirectional |
+| Required GPIOs | 13 |
 
-### 14.2 Proposed GPIO Assignment
+### 14.2 Bench GPIO Assignment
 
 | CN1 | Signal | ESP32 GPIO | Configuration |
 |---:|---|---|---|
@@ -440,100 +442,23 @@ This connection will remain unused during initial controller testing.
 | 3 | VCC | — | External 5 V |
 | 4 | V0 | — | External contrast circuit |
 | 5 | /WR | GPIO 18 | Output |
-| 6 | /RD | — | Fixed HIGH at display side |
+| 6 | /RD | GPIO 4 | Output via 1 kΩ |
 | 7 | /CE | GPIO 19 | Output |
 | 8 | C/D | GPIO 21 | Output |
 | 9 | /RESET | GPIO 22 | Output |
-| 10 | D0 | GPIO 13 | Output |
-| 11 | D1 | GPIO 14 | Output |
-| 12 | D2 | GPIO 25 | Output |
-| 13 | D3 | GPIO 26 | Output |
-| 14 | D4 | GPIO 27 | Output |
-| 15 | D5 | GPIO 32 | Output |
-| 16 | D6 | GPIO 33 | Output |
-| 17 | D7 | GPIO 23 | Output |
+| 10 | D0 | GPIO 13 | Bidirectional |
+| 11 | D1 | GPIO 14 | Bidirectional |
+| 12 | D2 | GPIO 25 | Bidirectional |
+| 13 | D3 | GPIO 26 | Bidirectional |
+| 14 | D4 | GPIO 27 | Bidirectional |
+| 15 | D5 | GPIO 32 | Bidirectional |
+| 16 | D6 | GPIO 33 | Bidirectional |
+| 17 | D7 | GPIO 23 | Bidirectional |
 | 18 | FS1 | — | GND |
 | 19 | — | — | Unused |
-| 20 | — | — | Unused |
+| 20 | VEE | — | To R2 |
 
-The proposed GPIO assignment excludes the ESP32 boot strapping pins and the primary serial communication interface.
-
-### 14.3 Logic-Level Conversion
-
-The intended buffered interface consists of two 74HCT245 devices.
-
-| Buffer | Function |
-|---|---|
-| IC1 | Eight parallel data lines |
-| IC2 | Four control signals |
-
-The proposed signal direction is from the ESP32 towards the display.
-
-Unused buffer inputs must be connected to defined logic levels.
-
-The final implementation must also account for power sequencing and defined control signal states during ESP32 startup.
-
-### 14.4 Functional Interface Diagram
-
-```mermaid
-flowchart TD
-    ESP["ESP32 DevKit V1"]
-    DATA["74HCT245 Data Buffer"]
-    CTRL["74HCT245 Control Buffer"]
-    LCD["Nely NT-G2401281A"]
-    PSU["External 5 V Supply"]
-    USB["USB-C Power"]
-    CONTRAST["Contrast Circuit"]
-
-    USB --> ESP
-    ESP -->|8 GPIOs| DATA
-    ESP -->|4 GPIOs| CTRL
-    DATA -->|D0–D7| LCD
-    CTRL -->|WR, CE, CD, RESET| LCD
-    PSU --> LCD
-    PSU --> DATA
-    PSU --> CTRL
-    CONTRAST -->|CN1 Pin 4| LCD
-```
-
-The diagram represents the proposed signal architecture. Common ground and passive support components are omitted for clarity.
-
-## 15. Pre-Power Checklist
-
-Before connecting the ESP32 to the display:
-
-- [ ] Verify CN1 orientation.
-- [ ] Verify the external 5 V supply.
-- [ ] Establish common logic ground.
-- [ ] Remove temporary +5 V connections from /WR and /CE.
-- [ ] Remove temporary ground connections from /RESET.
-- [ ] Verify that /RD remains HIGH.
-- [ ] Verify that FS1 is connected to GND.
-- [ ] Verify all eight data lines.
-- [ ] Verify the direction of the level converters.
-- [ ] Verify defined startup states.
-- [ ] Verify that no ESP32 GPIO is exposed to 5 V.
-- [ ] Verify that CN1 pin 4 is isolated from ESP32 GPIOs.
-- [ ] Verify backlight current limiting.
-- [ ] Check for unintended supply rail connections.
-
-## 16. Verification Status
-
-| Investigation | Status |
-|---|---|
-| CN1 orientation | Confirmed |
-| Frame ground | Confirmed |
-| Logic ground | Confirmed |
-| Logic supply | Confirmed |
-| Digital control lines | Confirmed |
-| Parallel data bus | Confirmed |
-| Hardware reset | Confirmed |
-| Font selection | Confirmed |
-| Contrast signal path | Partially verified |
-| CN2 equivalence | Partially verified |
-| ESP32 GPIO assignment | Proposed |
-| Level conversion | Pending |
-| Controller communication | Pending |
+See [the tested interface and outstanding PCB checks](bench-0.0.7.md) for the resistor networks and power connections.
 
 ## 17. References
 
