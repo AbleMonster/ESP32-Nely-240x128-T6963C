@@ -1,0 +1,30 @@
+Ref,Value,Terminal_1,Terminal_2,Terminal_3,Note
+R2,10k,CN1.20,PR1.B,,VEE negative output
+PR1,100k,GND,CN1.4,R2.2,A W B (verify footprint)
+R3,1k,ESP.D22,Q1.B,,Reset
+R4,100k,Q1.B,GND,,Base pull-down
+Q1,2N2222A,CN1.9,R3.2,GND,C B E (verify physical leads)
+R5,5.07k,ESP.D13,CN1.10,,DB0 measured series value
+R13,10k,ESP.D13,GND,,DB0 pull-down
+R6,5.07k,ESP.D14,CN1.11,,DB1 measured series value
+R14,10k,ESP.D14,GND,,DB1 pull-down
+R7,5.07k,ESP.D25,CN1.12,,DB2 measured series value
+R15,10k,ESP.D25,GND,,DB2 pull-down
+R8,5.07k,ESP.D26,CN1.13,,DB3 measured series value
+R16,10k,ESP.D26,GND,,DB3 pull-down
+R9,5.07k,ESP.D27,CN1.14,,DB4 measured series value
+R17,10k,ESP.D27,GND,,DB4 pull-down
+R10,5.07k,ESP.D32,CN1.15,,DB5 measured series value
+R18,10k,ESP.D32,GND,,DB5 pull-down
+R11,5.07k,ESP.D33,CN1.16,,DB6 measured series value
+R19,10k,ESP.D33,GND,,DB6 pull-down
+R12,5.07k,ESP.D23,CN1.17,,DB7 measured series value
+R20,10k,ESP.D23,GND,,DB7 pull-down
+R21,2k,ESP.D18,CN1.5,,Parallel pair
+R22,2k,ESP.D18,CN1.5,,Parallel pair
+R23,2k,ESP.D19,CN1.7,,Parallel pair
+R24,2k,ESP.D19,CN1.7,,Parallel pair
+R25,2k,ESP.D21,CN1.8,,Parallel pair
+R26,2k,ESP.D21,CN1.8,,Parallel pair
+R27,1k,ESP.D4,CN1.6,,RD
+R28,10k,CN1.6,ESP.3V3,,RD pull-up
