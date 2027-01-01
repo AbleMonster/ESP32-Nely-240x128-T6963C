@@ -1,10 +1,10 @@
 test_id,date,device_id,circuit,configuration,supply_voltage_v,load_voltage_v,resistor_voltage_v,resistance_ohm,current_ma,load_power_mw,resistor_power_mw,total_power_mw,evidence,notes
-BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_1000R,5.00,,,1000,,,,,NOT_RECORDED,Very low brightness
-BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_660R,5.00,,,660,,,,,NOT_RECORDED,Very low brightness
+BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_1000R,5.00,,,1000,,,,,NOT_RECORDED,Very low brightness - nominal supply voltage assumed
+BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_660R,5.00,,,660,,,,,NOT_RECORDED,Very low brightness - nominal supply voltage assumed
 BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_330R,5.00,2.66,2.34,330,7.090909,18.861818,16.592727,35.454545,CALCULATED,Weak illumination - nominal supply voltage assumed
 BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_220R,5.00,2.72,2.28,220,10.363636,28.189091,23.629091,51.818182,CALCULATED,Visible illumination - nominal supply voltage assumed
 BACKLIGHT-002,2026-12-26,DUT-001,LED_BACKLIGHT,SERIES_100R,5.00,2.84,2.16,100,21.600000,61.344000,46.656000,108.000000,CALCULATED,Initial experimental baseline - nominal supply voltage assumed
-BACKLIGHT-004,,DUT-001,LED_BACKLIGHT,CN1_PIN19_EXT_100R_INITIAL,4.95,2.80,0.11,7.5,14.666667,41.066667,1.613333,,CALCULATED,Initial verification using measured voltage across R17 and R18
+BACKLIGHT-004,,DUT-001,LED_BACKLIGHT,CN1_PIN19_EXT_100R_INITIAL,4.95,2.80,0.11,7.5,14.666667,41.066667,1.613333,,CALCULATED,Initial alternative backlight supply verification using measured voltage across R17 and R18
 BACKLIGHT-004,,DUT-001,LED_BACKLIGHT,CN1_PIN19_EXT_100R_RUN01,4.96,2.84,0.13,7.5,17.333333,49.226667,2.253333,,CALCULATED,Current calculated from onboard parallel resistor network
 BACKLIGHT-004,,DUT-001,LED_BACKLIGHT,CN1_PIN19_EXT_70R_RUN01,4.95,2.96,0.16,7.5,21.333333,63.146667,3.413333,,CALCULATED,Seven external 10 ohm series resistors - uneven illumination persisted
 BACKLIGHT-004,,DUT-001,LED_BACKLIGHT,CN1_PIN19_EXT_50R_RUN01,4.94,2.92,0.16,7.5,21.333333,62.293333,3.413333,,CALCULATED,Five external 10 ohm series resistors - initial measurement
@@ -14,11 +14,11 @@ BACKLIGHT-004,,DUT-001,ONBOARD_RESISTOR_R17,CN1_PIN19_EXT_50R_RUN02,,,0.170,15,1
 BACKLIGHT-004,,DUT-001,ONBOARD_RESISTOR_R18,CN1_PIN19_EXT_50R_RUN02,,,0.170,15,11.333333,,1.926667,,CALCULATED,Individual R18 branch current assuming nominal resistance
 BACKLIGHT-004,,DUT-001,EXTERNAL_SERIES_RESISTOR,CN1_PIN19_EXT_100R_INITIAL,,,1.50,100,15.000000,,22.500000,,CALCULATED,Independent current estimate using external 100 ohm resistor
 BACKLIGHT-004,,DUT-001,EXTERNAL_SERIES_RESISTOR,CN1_PIN19_EXT_50R_CONTACT_TEST,,,0.230,10,23.000000,,5.290000,,CALCULATED,Approximate voltage across each individual external 10 ohm resistor
-BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_50R,5.00,,,50,,,,,NOT_RECORDED,Functional illumination - nominal supply voltage
+BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_50R,5.00,,,50,,,,,NOT_RECORDED,Functional illumination through original backlight cable - nominal supply voltage
 BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_40R,5.00,,,40,,,,,NOT_RECORDED,Satisfactory overall brightness - uneven illumination persisted
 BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_30R,5.00,,,30,,,,,NOT_RECORDED,Functional illumination - electrical values not recorded
 BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_20R,5.00,3.38,0.920,20,46.000000,155.480000,42.320000,197.800000,CALCULATED,Nominal supply - total resistor voltage derived from 0.460 V across one 10 ohm resistor - excludes wiring losses
-BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_10R,5.00,3.60,0.610,10,61.000000,219.600000,37.210000,256.810000,CALCULATED,Current experimental configuration - nominal supply - excludes wiring losses - continuous operation unverified
-CONTRAST-001,2026-12-26,DUT-001,LCD_BIAS_DIVIDER,FLOATING_INPUT,5.00,,0.15,26800,0.005597,,0.000840,,CALCULATED,Estimated divider current without intermediate loading
-CONTRAST-002,2026-12-26,DUT-001,LCD_BIAS_DIVIDER,PULLDOWN_100K,5.00,,4.27,26800,0.159328,,0.680332,,CALCULATED,Estimated divider current without intermediate loading
-CONTRAST-002,2026-12-26,DUT-001,EXTERNAL_PULLDOWN,PULLDOWN_100K,,,0.14,100000,0.001400,,0.000196,,CALCULATED,External contrast control pull-down current
+BACKLIGHT-005,,DUT-001,LED_BACKLIGHT,EXTERNAL_AK_10R,5.00,3.60,0.610,10,61.000000,219.600000,37.210000,256.810000,CALCULATED,Configuration retained in hardware V0.0.2 - nominal supply - excludes wiring losses - continuous operation unverified
+CONTRAST-001,2026-12-26,DUT-001,LCD_BIAS_DIVIDER,FLOATING_INPUT,5.00,,0.15,26800,0.005597,,0.000840,,CALCULATED,Initial floating contrast input experiment - estimated divider current without intermediate loading
+CONTRAST-002,2026-12-26,DUT-001,LCD_BIAS_DIVIDER,PULLDOWN_100K,5.00,,4.27,26800,0.159328,,0.680332,,CALCULATED,Initial ground referenced contrast experiment - estimated divider current without intermediate loading
+CONTRAST-002,2026-12-26,DUT-001,EXTERNAL_PULLDOWN,PULLDOWN_100K,,,0.14,100000,0.001400,,0.000196,,CALCULATED,External contrast control pull-down current - experimental configuration superseded

@@ -1,0 +1,31 @@
+hardware_revision,reference,component,schematic_value,schematic_qty,breadboard_value,breadboard_qty,function,notes
+V0.0.2,U1,Development board,ESP32 DevKit V1,1,ESP32 DevKit V1,1,Host controller,30 pins / USB-C / CP2102
+V0.0.2,LCD1,Graphical LCD,NT-G2401281A-FFSESW-NY,1,NT-G2401281A-FFSESW-NY,1,240 x 128 display,Nely Tech / T6963CFG / CN1 pin 19 unused
+V0.0.2,PSU1,Breadboard supply,ELEGOO,1,ELEGOO,1,External 5 V for LCD and backlight,Common ground with USB-powered ESP32
+V0.0.2,Q1,NPN transistor,2N2222A,1,2N2222A,1,Inverted reset from D22 to CN1.9,Check lead order on actual transistor
+V0.0.2,PR1,Trimmer,100 kOhm,1,100 kOhm,1,Manual contrast,W104 / wiper to CN1.4 / ends to GND and R2
+V0.0.2,R1,Fixed resistor,10 Ohm,1,10 Ohm,1,Backlight series resistor,5 V to red LED_A cable / recheck current after soldering
+V0.0.2,R2,Fixed resistor,10 kOhm,1,10 kOhm,1,Contrast adjustment,CN1.20 VEE to PR1
+V0.0.2,R3,Fixed resistor,1 kOhm,1,1 kOhm,1,Reset base resistor,D22 to Q1 base
+V0.0.2,R4,Fixed resistor,100 kOhm,1,100 kOhm,1,Reset base pull-down,Q1 base to GND
+V0.0.2,R5,Fixed resistor,1 kOhm,1,1 kOhm,1,RD_N series,D4 to CN1.6
+V0.0.2,R6,Fixed resistor,10 kOhm,1,10 kOhm,1,RD_N pull-up,CN1.6 to ESP32 3V3
+V0.0.2,R7,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D0 series,CN1.10 to ESP32 D13
+V0.0.2,R8,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D0 pull-down,ESP32 D13 to GND
+V0.0.2,R9,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D1 series,CN1.11 to ESP32 D14
+V0.0.2,R10,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D1 pull-down,ESP32 D14 to GND
+V0.0.2,R11,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D2 series,CN1.12 to ESP32 D25
+V0.0.2,R12,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D2 pull-down,ESP32 D25 to GND
+V0.0.2,R13,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D3 pull-down,ESP32 D26 to GND
+V0.0.2,R14,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D3 series,CN1.13 to ESP32 D26
+V0.0.2,R15,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D4 pull-down,ESP32 D27 to GND
+V0.0.2,R16,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D4 series,CN1.14 to ESP32 D27
+V0.0.2,R17,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D5 pull-down,ESP32 D32 to GND
+V0.0.2,R18,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D5 series,CN1.15 to ESP32 D32
+V0.0.2,R19,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D6 pull-down,ESP32 D33 to GND
+V0.0.2,R20,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D6 series,CN1.16 to ESP32 D33
+V0.0.2,R21,Fixed resistor,10 kOhm,1,10 kOhm,1,LCD D7 pull-down,ESP32 D23 to GND
+V0.0.2,R22,Fixed resistor,5 kOhm,1,5 kOhm,1,LCD D7 series,CN1.17 to ESP32 D23
+V0.0.2,R23,Fixed resistor,1 kOhm,1,2 kOhm,2,WR_N series,D18 to CN1.5 / two resistors in parallel on breadboard
+V0.0.2,R24,Fixed resistor,1 kOhm,1,2 kOhm,2,CE_N series,D19 to CN1.7 / two resistors in parallel on breadboard
+V0.0.2,R25,Fixed resistor,1 kOhm,1,2 kOhm,2,C/D series,D21 to CN1.8 / two resistors in parallel on breadboard

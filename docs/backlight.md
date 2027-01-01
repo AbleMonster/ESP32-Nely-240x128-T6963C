@@ -1,25 +1,57 @@
 # LED Backlight Investigation
 
 > [!IMPORTANT]
-> The latest bench test used the original A/K cable and a 10 Ω external resistor.
-> The measured 0.610 V across that resistor implies approximately 61 mA.
-> Wiring losses remain unresolved. The 10 Ω value is specific to this temporary setup.
-> The continuous current rating and permanent driver design remain open.
+> Hardware revision V0.0.2 uses the original A/K backlight
+> cable with an external 10 Ω series resistor.
+>
+> A previous bench measurement of 0.610 V across this
+> resistor indicated approximately 61 mA.
+>
+> CN1 pin 19 remains disconnected.
+> CN1 pin 20 supplies the external contrast adjustment circuit.
+>
+> The continuous LED current rating and permanent driver
+> design remain unverified.
+
+---
 
 ## 1. Overview
 
-This document describes the electrical characterization and functional investigation of the LED backlight installed in the Nely NT-G2401281A-FFSESW-NY graphical LCD module.
+This document describes the electrical characterization,
+functional investigation and prototype integration of the
+LED backlight installed in the Nely NT-G2401281A-FFSESW-NY
+graphical LCD module.
 
-The original electrical specifications of the backlight were unavailable during the investigation.
+The original electrical specifications of the backlight
+were unavailable during the investigation.
 
-The investigation has six objectives.
+| Parameter | Value |
+|---|---|
+| Manufacturer | Nely Tech |
+| Display | NT-G2401281A-FFSESW-NY |
+| Resolution | 240 × 128 pixels |
+| Controller | Toshiba T6963CFG |
+| Backlight type | White LED |
+| Host controller | ESP32 DevKit V1 |
+| Hardware revision | V0.0.2 |
+| Firmware revision | V0.0.7 |
+| Validation date | 2026-12-31 |
+| Current implementation | Fixed brightness |
+| Functional status | PASS |
+
+### 1.1 Investigation Objectives
 
 - Identify the backlight connections.
 - Reconstruct the onboard current-limiting circuitry.
 - Compare LED voltage and estimated current at different series resistances.
-- Establish a suitable experimental operating point.
+- Establish an experimental operating point.
 - Investigate uneven illumination across the display surface.
-- Determine the requirements for future electronic brightness control.
+- Verify alternative backlight supply connections.
+- Integrate the backlight into the ESP32 prototype.
+- Determine requirements for future electronic brightness control.
+- Establish requirements for a dedicated PCB implementation.
+
+---
 
 ## 2. Investigation Status
 
@@ -30,24 +62,31 @@ The investigation has six objectives.
 | External power supply operation | Confirmed |
 | Onboard resistor identification | Confirmed |
 | Resistor network reconstruction | Confirmed |
-| External resistor testing | Bench series completed |
-| Current estimates | Calculated where readings were available |
-| CN1 pin 19 supply path | Verified with additional series resistance |
-| Current repeatability | Inconsistent in the CN1 test |
-| Permanent current limiting | Pending |
+| External resistor testing | Completed |
+| Current estimates | Calculated |
+| CN1 pin 19 supply path | Verified with external current limiting |
+| CN1 pin 20 function | Identified as VEE |
+| Current repeatability | Inconsistent during CN1 testing |
 | Opposite-side electrical connections | Confirmed |
+| ESP32 prototype integration | PASS |
+| Backlight illumination | PASS |
 | Illumination uniformity | Under investigation |
 | Internal LED configuration | Unknown |
 | Nominal operating current | Unknown |
 | Maximum permissible current | Unknown |
+| Permanent current limiting | Pending |
 | PWM brightness control | Pending |
 | Long-term stability | Pending |
 
+---
+
 ## 3. Physical Construction
 
-The display assembly contains a white LED backlight integrated into the mechanical LCD structure.
+The display assembly contains a white LED backlight
+integrated into the mechanical LCD structure.
 
-Two separate red and black cable pairs were identified during physical inspection.
+Two separate red and black cable pairs were identified
+during physical inspection.
 
 ### 3.1 Cable Pair A – LED Backlight
 
@@ -55,18 +94,26 @@ The first cable pair is soldered directly to the rear PCB.
 
 The corresponding PCB terminals are marked `A` and `K`.
 
-| Wire color | PCB marking | Function |
-|---|---|---|
-| Red | A | LED anode |
-| Black | K | LED cathode |
+| Wire color | PCB marking | Schematic pin | Function |
+|---|---|---:|---|
+| Red | A | 21 | LED anode |
+| Black | K | 22 | LED cathode |
 
-The backlight was successfully operated through these connections using an external current-limiting resistor.
+The backlight was successfully operated through these
+connections using an external current-limiting resistor.
+
+Pins 21 and 22 are schematic identifiers assigned to
+the separate backlight wires.
+
+They are not physical positions on CN1.
 
 ### 3.2 Cable Pair B – Temperature-Dependent Component
 
-The second cable pair enters the display assembly beneath a white encapsulated area near the display frame.
+The second cable pair enters the display assembly beneath
+a white encapsulated area near the display frame.
 
-Resistance measurements identified a temperature-dependent component.
+Resistance measurements identified a temperature-dependent
+component.
 
 | Property | Observation |
 |---|---|
@@ -74,59 +121,102 @@ Resistance measurements identified a temperature-dependent component.
 | Response to warming | Increasing resistance |
 | Temperature coefficient | Positive |
 | Probable function | Temperature sensing |
+| Schematic pin 23 | TEMP_R |
+| Schematic pin 24 | TEMP_B |
 
-No direct electrical connection between the two cable pairs was identified.
+No direct electrical connection between the two cable
+pairs was identified.
 
-The second cable pair was excluded from further backlight power testing.
+The second cable pair was excluded from backlight
+power testing.
+
+Both temperature sensor connections remain unused
+in hardware revision V0.0.2.
 
 Additional information is available in
 [Temperature Sensor Investigation](temperature-sensor.md).
 
+---
+
 ## 4. Original Connector Configuration
 
-The original display installation used an 18-contact connector fitted to a 20-position PCB footprint.
+The original display installation used an 18-contact
+connector fitted to a 20-position PCB footprint.
 
-CN1 pins 19 and 20 were unpopulated.
+CN1 pins 19 and 20 were originally unpopulated.
 
-The LED backlight was accessible through a separate cable pair.
+The LED backlight was accessible through a separate
+factory-installed cable pair.
 
-The original host-side current regulation circuitry is unavailable.
+The original host-side current regulation circuitry
+is unavailable.
 
-Consequently, the original backlight supply voltage and current cannot be established directly from the recovered hardware.
+Consequently, the original backlight supply voltage
+and current cannot be established directly from the
+recovered hardware.
+
+### 4.1 Identified Connector Functions
+
+| Connection | Function | Prototype usage |
+|---|---|---|
+| CN1 pin 19 | Alternative positive backlight feed | Unconnected |
+| CN1 pin 20 | Negative contrast supply (VEE) | Contrast adjustment |
+| External red wire | LED anode | Connected through R1 |
+| External black wire | LED cathode | GND |
+
+CN1 pin 20 was subsequently identified as an internally
+generated negative voltage output.
+
+It is unrelated to the intended backlight return path
+in the tested configuration.
+
+> [!WARNING]
+> CN1 pin 20 must not be used as the LED cathode
+> or connected directly to ground.
+>
+> Approximately −14.2 V was measured at this terminal
+> under unloaded conditions.
+
+---
 
 ## 5. Identified Backlight Components
 
-| Reference | Component | Nominal value |
-|---|---|---:|
+The following designators refer to components on
+the original LCD PCB.
+
+| Reference | Component | Nominal value or function |
+|---|---|---|
 | R17 | SMD resistor | 15 Ω |
 | R18 | SMD resistor | 15 Ω |
 | J7 | Configuration jumper | Unverified |
 | J8 | Configuration connection | Unverified |
-| A | LED anode terminal | — |
-| K | LED cathode terminal | — |
-| CN1 pin 19 | Alternative positive feed | Verified with external current limiting |
-| CN1 pin 20 | Unused pad | Function unknown |
+| A | LED anode terminal | Positive connection |
+| K | LED cathode terminal | Negative connection |
+| CN1 pin 19 | Alternative positive feed | Verified |
+| CN1 pin 20 | Negative voltage output | Contrast circuit |
 
 ### 5.1 Resistor Identification
 
 Both R17 and R18 carry the SMD marking `150`.
 
-The standard three-digit marking gives the following resistance.
+The standard three-digit marking gives the following
+resistance.
 
 $$
 R = 15 \times 10^0
 $$
 
 $$
-R = 15\ \Omega
+R = 15\,\Omega
 $$
 
 Each resistor therefore has a nominal resistance of 15 Ω.
 
 ### 5.2 Physical Package Identification
 
-The physical dimensions of both onboard resistors were measured
-to identify their approximate SMD package size.
+The physical dimensions of both onboard resistors
+were measured to identify their approximate SMD
+package size.
 
 | Parameter | R17 | R18 |
 |---|---:|---:|
@@ -140,24 +230,21 @@ to identify their approximate SMD package size.
 The measured dimensions are consistent with the standard
 1206 (3216 metric) resistor package.
 
-The exact manufacturer, resistor series, tolerance and rated
-power dissipation remain unknown.
+The exact manufacturer, resistor series, tolerance
+and rated power dissipation remain unknown.
 
 ### 5.3 Estimated Power Handling Capability
 
-Assuming a conventional power rating of 250 mW per resistor,
-the parallel combination provides a theoretical combined power
-rating of 500 mW.
+Assuming a conventional power rating of 250 mW per
+resistor, the parallel combination provides a theoretical
+combined power rating of 500 mW.
 
 | Parameter | Estimated value |
 |---|---:|
 | Individual resistor rating | 250 mW |
 | Combined resistor rating | 500 mW |
 | Equivalent resistance | 7.5 Ω |
-| Theoretical current at full rated dissipation | 258 mA |
-
-The theoretical current is calculated using the assumed
-combined power rating.
+| Theoretical current at full assumed dissipation | 258 mA |
 
 $$
 I = \sqrt{\frac{P}{R}}
@@ -168,20 +255,20 @@ I = \sqrt{\frac{0.5}{7.5}}
 $$
 
 $$
-I \approx 258.2\ \mathrm{mA}
+I \approx 258.2\,\mathrm{mA}
 $$
 
-This calculation assumes equal current sharing, nominal
-resistance values and suitable thermal conditions.
+This calculation assumes equal current sharing,
+nominal resistance values and suitable thermal conditions.
 
-Actual permissible continuous current depends on the component
-specifications, PCB layout, ambient temperature and thermal
-derating requirements.
+Actual permissible continuous current depends on
+component specifications, PCB layout, ambient temperature
+and thermal derating requirements.
 
 ### 5.4 Possible Original Design Considerations
 
-The use of two identical 15 Ω resistors in parallel may serve
-several engineering purposes.
+The use of two identical 15 Ω resistors in parallel
+may serve several engineering purposes.
 
 - Achieving an equivalent resistance of 7.5 Ω.
 - Distributing power dissipation between two components.
@@ -190,8 +277,9 @@ several engineering purposes.
 - Providing onboard current limitation through CN1 pin 19.
 - Supporting alternative assembly configurations.
 
-The following table illustrates a hypothetical 5 V supply
-configuration using the onboard resistor network exclusively.
+The following table illustrates a hypothetical 5 V
+supply configuration using the onboard resistor network
+exclusively.
 
 | Assumed LED forward voltage | Calculated current | Power per resistor |
 |---:|---:|---:|
@@ -202,28 +290,28 @@ configuration using the onboard resistor network exclusively.
 | 3.5 V | 200.0 mA | 150.0 mW |
 | 3.6 V | 186.7 mA | 130.7 mW |
 
-These calculations describe hypothetical electrical operating
-points. The actual LED forward voltage depends on current and
-temperature.
+These calculations describe hypothetical electrical
+operating points.
 
-The resistor network may have been designed to provide complete
-current limitation for a specified backlight supply voltage.
-
-The original manufacturer specifications are required to
-confirm this hypothesis.
+The actual LED forward voltage depends on current
+and temperature.
 
 > [!WARNING]
 > The estimated resistor power rating does not establish
 > the maximum permissible LED current.
 >
 > Direct operation from a 5 V supply through CN1 pin 19
-> without additional current limitation has not been validated.
+> without additional current limitation has not been
+> validated.
+
+---
 
 ## 6. Onboard Resistor Network
 
 ### 6.1 Resistance Measurements
 
-All resistance measurements were performed with the display disconnected from its power supply.
+All resistance measurements were performed with the
+display disconnected from its power supply.
 
 | Measurement | Resistance |
 |---|---:|
@@ -235,29 +323,29 @@ All resistance measurements were performed with the display disconnected from it
 | CN1 pin 19 → K | >200 Ω |
 | CN1 pin 20 → K | >200 Ω |
 
-The measurements are consistent with a parallel resistor configuration.
+The measurements are consistent with a parallel
+resistor configuration.
 
 ### 6.2 Equivalent Resistance
-
-The parallel resistance follows from the two nominal values.
 
 $$
 R_{EQ} = \frac{R_{17} \times R_{18}}{R_{17}+R_{18}}
 $$
-
-Substituting the nominal values gives the following result.
 
 $$
 R_{EQ} = \frac{15 \times 15}{15+15}
 $$
 
 $$
-R_{EQ} = 7.5\ \Omega
+R_{EQ} = 7.5\,\Omega
 $$
 
-The calculated resistance corresponds to the measured resistance.
+The calculated resistance corresponds to the
+measured resistance.
 
-The additional resistance measured at CN1 pin 19 may include PCB traces, probe contact resistance and measurement lead resistance.
+The additional resistance measured at CN1 pin 19
+may include PCB traces, probe contact resistance
+and measurement lead resistance.
 
 ### 6.3 Reconstructed Electrical Configuration
 
@@ -274,36 +362,61 @@ flowchart TD
 
     CN19 --- R17
     CN19 --- R18
+
     R17 --- A
     R18 --- A
+
     RED --- A
     A --- LED
     LED --- K
     K --- BLACK
 ```
 
-The diagram represents the reconstructed electrical relationship between the onboard resistors and the external backlight cable.
+The diagram represents the reconstructed electrical
+relationship between the onboard resistors and the
+external backlight cable.
 
-Optional jumper configurations and the complete function of CN1 pin 20 remain under investigation.
+The optional jumper configurations remain under
+investigation.
+
+### 6.4 Supply Path Comparison
+
+| Parameter | External A/K cable | CN1 pin 19 |
+|---|---|---|
+| Positive connection | Red wire | CN1.19 |
+| Negative connection | Black wire | Black wire |
+| R17 active | No measurable drop | Yes |
+| R18 active | No measurable drop | Yes |
+| Onboard series resistance | Bypassed | Approximately 7.5 Ω |
+| Additional external resistance during testing | Yes | Yes |
+| Used in hardware V0.0.2 | Yes | No |
+
+The two positive supply connections must be
+distinguished when interpreting current measurements
+and selecting external current-limiting components.
+
+---
 
 ## 7. Verification of the Active Current Path
 
-**Test ID: BACKLIGHT-001**
+### Test ID: BACKLIGHT-001
 
 ### 7.1 Objective
 
-Determine whether the onboard resistors R17 and R18 limit the current when the backlight is supplied through the external red and black cable pair.
+Determine whether the onboard resistors R17 and R18
+limit the current when the backlight is supplied
+through the external red and black cable pair.
 
 ### 7.2 Test Configuration
 
 | Parameter | Configuration |
 |---|---|
-| External supply | 5 V DC |
+| External supply | 5 V DC nominal |
 | External series resistor | 100 Ω |
 | Positive connection | External red wire |
 | Negative connection | External black wire |
 | CN1 pin 19 | Disconnected |
-| CN1 pin 20 | Disconnected |
+| CN1 pin 20 | Disconnected during this test |
 | Measurement instrument | BENNING MM 3 |
 
 ### 7.3 Measurement Results
@@ -317,7 +430,10 @@ Determine whether the onboard resistors R17 and R18 limit the current when the b
 
 ### 7.4 Expected Voltage Drop
 
-If the entire estimated supply current had passed through the onboard parallel resistor network, the expected voltage drop would have been about 162 mV.
+If the entire estimated supply current had passed
+through the onboard parallel resistor network,
+the expected voltage drop would have been approximately
+162 mV.
 
 $$
 V_R = I \times R
@@ -331,29 +447,27 @@ $$
 V_R = 0.162\,\mathrm{V}
 $$
 
-No corresponding voltage drop was measured across either resistor.
+No corresponding voltage drop was measured across
+either resistor.
 
 ### 7.5 Result
 
-The onboard 15 Ω resistors do not provide measurable current limitation in the tested external cable configuration.
+The onboard 15 Ω resistors did not provide measurable
+current limitation in the tested external cable
+configuration.
 
-External current limiting must be retained when operating the backlight through this connection.
-
-This finding applies to the investigated PCB configuration with CN1 pins 19 and 20 disconnected.
+External current limiting must be retained when
+operating the backlight through this connection.
 
 ### 7.6 Alternative Backlight Supply Through CN1 Pin 19
 
-**Test ID: BACKLIGHT-004**
+#### Test ID: BACKLIGHT-004
 
 #### 7.6.1 Objective
 
-Verify whether the onboard resistor network provides active
-current limitation when supplying the LED backlight through
-CN1 pin 19.
-
-The investigation also evaluates the electrical behavior of
-the integrated resistor network under different external
-current-limiting configurations.
+Verify whether the onboard resistor network provides
+active current limitation when supplying the LED
+backlight through CN1 pin 19.
 
 #### 7.6.2 Test Configuration
 
@@ -365,7 +479,7 @@ current-limiting configurations.
 | Positive connection | CN1 pin 19 |
 | Negative connection | External black wire (K) |
 | External red wire (A) | Disconnected |
-| CN1 pin 20 | Disconnected |
+| CN1 pin 20 | Disconnected during this test |
 | External current limitation | Variable series resistance |
 | Internal current limitation | R17 and R18 in parallel |
 
@@ -379,8 +493,8 @@ flowchart TD
     PSU["5 V DC Supply"]
     EXT["External Series Resistor"]
     CN19["CN1 Pin 19"]
-    R17["R17 - 15 Ω"]
-    R18["R18 - 15 Ω"]
+    R17["R17 15 Ω"]
+    R18["R18 15 Ω"]
     A["LED Anode A"]
     LED["LED Backlight Assembly"]
     K["LED Cathode K"]
@@ -388,22 +502,21 @@ flowchart TD
 
     PSU --> EXT
     EXT --> CN19
+
     CN19 --> R17
     CN19 --> R18
+
     R17 --> A
     R18 --> A
+
     A --> LED
     LED --> K
     K --> GND
 ```
 
-The onboard parallel resistor network remains part of
-the active current path in this configuration.
-
 #### 7.6.4 Initial Electrical Verification
 
-The initial test was performed using an additional
-100 Ω external series resistor.
+An additional 100 Ω external series resistor was used.
 
 | Measurement | Result |
 |---|---:|
@@ -413,71 +526,51 @@ The initial test was performed using an additional
 | Calculated current through external resistor | 15.00 mA |
 | Calculated current through onboard network | 14.67 mA |
 
-The current through the onboard resistor network was
-calculated using its equivalent resistance.
-
-$$
-I_{LED} = \frac{V_{R17}}{R_{EQ}}
-$$
-
 $$
 I_{LED} = \frac{0.11}{7.5}
 $$
 
 $$
-I_{LED} \approx 14.67\ \mathrm{mA}
+I_{LED} \approx 14.67\,\mathrm{mA}
 $$
 
-The estimates differ by about 2.2%.
+The two estimates differ by approximately 2.2%.
 
-This measurement supports the reconstructed current path
-through R17 and R18.
+This measurement supports the reconstructed current
+path through R17 and R18.
 
 #### 7.6.5 Extended Measurement Series
 
-The external series resistance was progressively reduced
-while retaining the onboard resistor network.
-
-All voltages were measured using the BENNING MM 3.
-
-| External resistance | Supply | CN1 pin 19 | A | K | LED voltage | R17 voltage |
+| External resistance | Supply | CN1.19 | A | K | LED voltage | R17 voltage |
 |---:|---:|---:|---:|---:|---:|---:|
 | 100 Ω | 4.96 V | 3.03 V | 2.89 V | 0.05 V | 2.84 V | 0.13 V |
 | 70 Ω | 4.95 V | 3.17 V | 3.01 V | 0.05 V | 2.96 V | 0.16 V |
 | 50 Ω | 4.94 V | 3.22 V | 3.02 V | 0.10 V | 2.92 V | 0.16 V |
 
-The LED forward voltage was calculated from the measured
-anode and cathode potentials.
+The LED forward voltage was calculated from the
+measured anode and cathode potentials.
 
 $$
 V_{LED} = V_A - V_K
 $$
 
-The measurements were performed sequentially.
+Measurements were performed sequentially.
 
-Variations in contact resistance and measurement resolution
-prevent exact voltage balance across all recorded values.
+Variations in contact resistance and measurement
+resolution prevent exact voltage balance across
+all recorded values.
 
 #### 7.6.6 Calculated LED Current
 
-The voltage drop across the onboard resistor network was
-used to calculate the approximate total LED current.
-
 | External resistance | Network voltage | Calculated LED current |
-|---:|---:|---:|
+|---|---:|---:|
 | 100 Ω | 0.130 V | 17.33 mA |
 | 70 Ω | 0.160 V | 21.33 mA |
 | 50 Ω | 0.160 V | 21.33 mA |
 | 50 Ω – 2 V range | 0.170 V | 22.67 mA |
 | 50 Ω – repeated measurement | 0.131 V | 17.47 mA |
 
-The repeated measurements show variation
-within the temporary test setup.
-
 #### 7.6.7 Verification of Parallel Current Distribution
-
-Both onboard resistors were measured individually using
-the 2 V DC measurement range.
 
 | Component | Nominal resistance | Voltage drop | Calculated current |
 |---|---:|---:|---:|
@@ -487,10 +580,8 @@ the 2 V DC measurement range.
 
 Both resistors exhibited the same voltage drop.
 
-Assuming nominal resistor values, the current is distributed
-equally between the two resistors.
-
-The calculated power dissipation per resistor is.
+Assuming nominal resistor values, the current is
+distributed equally between the two resistors.
 
 $$
 P_R = \frac{V_R^2}{R}
@@ -501,18 +592,18 @@ P_R = \frac{0.170^2}{15}
 $$
 
 $$
-P_R \approx 1.93\ \mathrm{mW}
+P_R \approx 1.93\,\mathrm{mW}
 $$
 
-The combined estimated power dissipation is approximately
-3.85 mW.
+The combined estimated power dissipation is
+approximately 3.85 mW.
 
 #### 7.6.8 Investigation of Parasitic Resistance
 
 Unexpected voltage drops were observed during testing.
 
-Resistance measurements were performed with the power
-supply disconnected.
+Resistance measurements were performed with the
+power supply disconnected.
 
 | Measurement | Resistance |
 |---|---:|
@@ -523,8 +614,8 @@ supply disconnected.
 | CN1 pin 19 to anode A | 7.7 Ω |
 | Supply to CN1 pin 19 with external 100 Ω resistor | 105 Ω |
 
-Additional voltage measurements were performed during
-operation with five 10 Ω resistors connected in series.
+Additional voltage measurements were performed with
+five 10 Ω resistors connected in series.
 
 | Measurement | Result |
 |---|---:|
@@ -533,31 +624,28 @@ operation with five 10 Ω resistors connected in series.
 | Voltage at resistor chain output | 3.60 V |
 | Total resistor chain voltage drop | 1.34 V |
 | Individual resistor voltage drop | ≈0.230 V |
-| Estimated current through individual resistors | ≈23 mA |
+| Estimated current | ≈23 mA |
 
 The expected combined voltage drop across the five
 individual resistors was approximately 1.15 V.
 
-The observed difference of approximately 0.19 V suggests
-additional resistance within the temporary connections,
-assuming stable current during measurement.
+The observed difference of approximately 0.19 V
+suggests additional resistance within the temporary
+connections, assuming stable current during measurement.
 
-Several factors could contribute.
+Possible contributing factors include:
 
-- Breadboard contact resistance.
-- Jumper wire connections.
-- Temporary laboratory cable connections.
-- Connector contact resistance.
-- Mechanical movement during measurement.
-- Variation between sequential measurements.
+- Breadboard contact resistance
+- Jumper wire connections
+- Temporary laboratory cable connections
+- Connector contact resistance
+- Mechanical movement during measurement
+- Variation between sequential measurements
 
 The exact contribution of each individual connection
 has not been established.
 
 #### 7.6.9 Current Stability Assessment
-
-Repeated measurements were performed without intentionally
-changing the 50 Ω external resistor configuration.
 
 | Measurement | Network voltage | Calculated current |
 |---|---:|---:|
@@ -567,35 +655,28 @@ changing the 50 Ω external resistor configuration.
 
 The observed current reduction was approximately 23%.
 
-The temporary test setup was therefore unsuitable for
-precise and reproducible characterization of the LED
+The temporary test setup was unsuitable for precise
+and reproducible characterization of the LED
 current-voltage relationship.
 
 #### 7.6.10 Visual Observations
 
-The backlight remained functional throughout the test series.
-
-The following observations were recorded.
-
 - Illumination across the complete display area.
 - Persistent brightness differences between opposite sides.
 - No significant improvement in illumination uniformity.
-- No confirmed relationship between the onboard resistor
-  network and the uneven illumination.
+- No confirmed relationship between R17/R18 and uneven illumination.
 
 #### 7.6.11 Conclusions
 
 The investigation established the following findings.
 
-- CN1 pin 19 provides an alternative positive backlight
-  supply connection.
-- R17 and R18 are electrically active when the backlight
-  is supplied through CN1 pin 19.
+- CN1 pin 19 provides an alternative positive backlight connection.
+- R17 and R18 are active in this configuration.
 - Both onboard resistors exhibit matching voltage drops.
 - The equivalent onboard resistance is approximately 7.5 Ω.
-- The external cathode connection can provide the return path.
-- CN1 pin 20 is not required for the tested configuration.
-- The 50 Ω test produced inconsistent current estimates. Contact resistance may have contributed.
+- The external cathode connection provides the return path.
+- CN1 pin 20 is not required for backlight operation.
+- Contact resistance may have affected current measurements.
 
 The following parameters remain unverified.
 
@@ -604,14 +685,6 @@ The following parameters remain unverified.
 - Manufacturer-rated backlight current.
 - Maximum continuous LED current.
 - Thermal behavior at higher operating currents.
-- Original purpose of CN1 pin 20.
-
-> [!IMPORTANT]
-> Operation through CN1 pin 19 has been experimentally
-> verified with additional external current limitation.
->
-> Operation using only the onboard 7.5 Ω resistor network
-> has not been tested or qualified.
 
 #### 7.6.12 Test Status
 
@@ -628,48 +701,58 @@ The following parameters remain unverified.
 
 **Overall result — Functional verification passed.**
 
-Electrical characterization remains incomplete due to
-measurement variability and unavailable manufacturer
-specifications.
+Electrical characterization remains incomplete.
+
+---
 
 ## 8. Experimental Power Supply Configuration
 
-The backlight was operated independently of the LCD logic supply during the initial characterization.
-
-```mermaid
-flowchart LR
-    PSU["5 V DC"]
-    RES["External Series Resistor"]
-    A["Anode A"]
-    LED["LED Backlight"]
-    K["Cathode K"]
-
-    PSU --> RES
-    RES --> A
-    A --> LED
-    LED --> K
-    K --> GND["Ground"]
-```
+The backlight was initially operated independently
+of the LCD logic supply.
 
 ### 8.1 Electrical Connections
 
 | Source | Destination |
 |---|---|
 | External +5 V | Series resistor |
-| Series resistor | Red backlight wire |
-| Black backlight wire | Supply ground |
+| Series resistor | Red backlight wire (A) |
+| Black backlight wire (K) | Supply ground |
 
-The external resistor was changed only while the supply was disconnected.
+The external resistor was changed only while the
+supply was disconnected.
 
-The backlight was initially tested with a relatively high resistance to limit the available current.
+The backlight was initially tested with a relatively
+high resistance to limit the available current.
+
+### 8.2 Current Prototype Circuit
+
+Hardware revision V0.0.2 uses a single external
+10 Ω resistor.
+
+| Parameter | Configuration |
+|---|---|
+| External supply | +5 V nominal |
+| External resistor | R1 |
+| Resistance | 10 Ω |
+| Positive connection | LED_A |
+| Negative connection | LED_K |
+| CN1 pin 19 | Unconnected |
+| CN1 pin 20 | Connected to contrast circuit |
+| Brightness control | Fixed |
+
+The onboard R17 and R18 network is bypassed by
+the selected positive supply connection.
+
+---
 
 ## 9. Backlight Current Characterization
 
-**Test ID: BACKLIGHT-002**
+### Test ID: BACKLIGHT-002
 
 ### 9.1 Objective
 
-Characterize the LED forward voltage and approximate operating current using different external series resistors.
+Characterize the LED forward voltage and approximate
+operating current using different external series resistors.
 
 ### 9.2 Test Equipment
 
@@ -682,25 +765,26 @@ Characterize the LED forward voltage and approximate operating current using dif
 
 ### 9.3 Measurement Method
 
-The voltage across the backlight was measured for each recorded resistor configuration.
+The voltage across the backlight was measured for
+each recorded resistor configuration.
 
-The voltage across the external series resistor was calculated from the nominal supply voltage.
+The voltage across the external series resistor
+was initially calculated from the nominal supply voltage.
 
 $$
 V_R = V_{SUPPLY} - V_{LED}
 $$
 
-The resulting LED current was calculated using Ohm's law.
-
 $$
 I_{LED} = \frac{V_{SUPPLY}-V_{LED}}{R}
 $$
 
-The supply current was calculated rather than measured directly with an ammeter.
+The supply current was calculated rather than measured
+directly with an ammeter.
 
 ### 9.4 Measurement Results
 
-| Series resistance | Supply voltage | LED voltage | Resistor voltage | Calculated current |
+| Series resistance | Nominal supply | LED voltage | Calculated resistor voltage | Estimated current |
 |---:|---:|---:|---:|---:|
 | 1,000 Ω | 5.00 V | Not recorded | — | — |
 | 660 Ω | 5.00 V | Not recorded | — | — |
@@ -724,24 +808,22 @@ No calibrated luminance measurement was performed.
 
 ### 9.6 Extended Backlight Current Characterization
 
-**Test ID: BACKLIGHT-005**
+#### Test ID: BACKLIGHT-005
 
 #### 9.6.1 Objective
 
-Investigate the electrical and optical behavior of the LED
-backlight at increased operating currents using the original
-external backlight cable.
+Investigate the electrical and optical behavior of
+the LED backlight at increased operating currents
+using the original external backlight cable.
 
-The investigation focuses on these objectives.
+The investigation focused on:
 
-- Evaluate brightness at reduced external resistance.
-- Record the LED forward voltage at higher currents.
-- Estimate the operating current from measured
-  resistor voltage drops.
-- Investigate changes in illumination uniformity.
-- Establish an experimental operating point for subsequent
-  ESP32 display testing.
-- Evaluate the influence of temporary electrical connections.
+- Brightness at reduced external resistance.
+- LED forward voltage at increased current.
+- Current estimation from measured resistor voltage drops.
+- Illumination uniformity.
+- Establishing an experimental operating point.
+- Evaluating temporary electrical connections.
 
 #### 9.6.2 Test Configuration
 
@@ -750,24 +832,15 @@ The investigation focuses on these objectives.
 | Power supply | ELEGOO breadboard power supply |
 | Nominal supply voltage | 5 V DC |
 | Measurement instrument | BENNING MM 3 |
-| Positive connection | Original red backlight wire (A) |
-| Negative connection | Original black backlight wire (K) |
+| Positive connection | Original red backlight wire |
+| Negative connection | Original black backlight wire |
 | CN1 pin 19 | Disconnected |
-| CN1 pin 20 | Disconnected |
-| External current limitation | 10 Ω resistors connected in series |
-| Onboard current limitation | Inactive in this configuration |
+| CN1 pin 20 | Disconnected during this test |
+| External current limitation | Series-connected 10 Ω resistors |
+| Onboard current limitation | Inactive |
 | Test environment | Temporary breadboard assembly |
 
-The original backlight cable was selected for the extended
-investigation.
-
-The onboard resistor network remained physically unchanged
-throughout the investigation.
-
 #### 9.6.3 External Resistor Configurations
-
-The available 10 Ω resistors were connected in series to
-produce different external resistance values.
 
 | Configuration | Number of resistors | Nominal resistance |
 |---|---:|---:|
@@ -777,42 +850,35 @@ produce different external resistance values.
 | D | 2 | 20 Ω |
 | E | 1 | 10 Ω |
 
-The external resistance was progressively reduced while
-observing backlight operation and illumination uniformity.
-
 Every recorded test used an external series resistor.
 
 #### 9.6.4 Improved Current Measurement Method
 
-Earlier current calculations were based on the nominal
-supply voltage and measured LED forward voltage.
+Earlier current calculations were based on the
+nominal supply voltage and measured LED forward voltage.
 
-The investigation of contact resistance demonstrated that
-this approach can introduce significant errors.
+The investigation of contact resistance demonstrated
+that this approach can introduce significant errors.
 
-For the extended investigation, the voltage drop across
-an individual 10 Ω series resistor was measured directly.
-
-The approximate LED current was calculated from the measured voltage drop.
+For the extended investigation, the voltage drop
+across an individual 10 Ω series resistor was
+measured directly.
 
 $$
-I_{LED} = \frac{V_{10\,\Omega}}{10\ \Omega}
+I_{LED} = \frac{V_R}{10\,\Omega}
 $$
 
-This method reduces the influence of unmeasured voltage
-drops elsewhere in the supply path.
+This method reduces the influence of unmeasured
+voltage drops elsewhere in the supply path.
 
-The calculation assumes that the resistor has its nominal
-resistance and carries the complete LED current.
-
-The current was determined indirectly using the measured
-resistor voltage drop.
+The calculation assumes that the resistor has its
+nominal resistance and carries the complete LED current.
 
 No direct ammeter measurement was performed.
 
 #### 9.6.5 Extended Measurement Results
 
-| External resistance | LED forward voltage | Voltage across one 10 Ω resistor | Calculated LED current |
+| External resistance | LED forward voltage | Voltage across one 10 Ω resistor | Calculated current |
 |---:|---:|---:|---:|
 | 50 Ω | Not recorded | Not recorded | Unknown |
 | 40 Ω | Not recorded | Not recorded | Unknown |
@@ -820,11 +886,8 @@ No direct ammeter measurement was performed.
 | 20 Ω | 3.38 V | 0.460 V | 46.0 mA |
 | 10 Ω | 3.60 V | 0.610 V | 61.0 mA |
 
-The backlight remained functional throughout the recorded
-test configurations.
-
-Electrical values that were not recorded have been left
-unspecified to preserve measurement integrity.
+The backlight remained functional throughout the
+recorded test configurations.
 
 #### 9.6.6 Detailed Analysis – 20 Ω Configuration
 
@@ -838,50 +901,14 @@ Two external 10 Ω resistors were connected in series.
 | Measured voltage across one resistor | 0.460 V |
 | Calculated total resistor voltage | 0.920 V |
 | Calculated LED current | 46.0 mA |
-
-**LED current**
-
-$$
-I_{LED} = \frac{0.460}{10}
-$$
-
-$$
-I_{LED} = 46.0\ \mathrm{mA}
-$$
-
-**LED electrical power**
-
-$$
-P_{LED} = 3.38 \times 0.046
-$$
-
-$$
-P_{LED} = 155.48\ \mathrm{mW}
-$$
-
-**Combined external resistor power dissipation**
-
-$$
-P_R = 0.046^2 \times 20
-$$
-
-$$
-P_R = 42.32\ \mathrm{mW}
-$$
-
-**Power dissipation per resistor**
-
-$$
-P_{R10} = 21.16\ \mathrm{mW}
-$$
-
-The overall brightness increased while the uneven
-illumination remained visible.
+| LED electrical power | 155.48 mW |
+| Combined resistor dissipation | 42.32 mW |
+| Dissipation per resistor | 21.16 mW |
 
 #### 9.6.7 Detailed Analysis – 10 Ω Configuration
 
-A single external 10 Ω resistor was connected in series
-with the original backlight cable.
+A single external 10 Ω resistor was connected in
+series with the original backlight cable.
 
 | Parameter | Value |
 |---|---:|
@@ -898,7 +925,7 @@ I_{LED} = \frac{0.610}{10}
 $$
 
 $$
-I_{LED} = 61.0\ \mathrm{mA}
+I_{LED} = 61.0\,\mathrm{mA}
 $$
 
 **LED electrical power**
@@ -908,7 +935,7 @@ P_{LED} = 3.60 \times 0.061
 $$
 
 $$
-P_{LED} = 219.60\ \mathrm{mW}
+P_{LED} = 219.60\,\mathrm{mW}
 $$
 
 **External resistor power dissipation**
@@ -918,17 +945,17 @@ P_R = 0.061^2 \times 10
 $$
 
 $$
-P_R = 37.21\ \mathrm{mW}
+P_R = 37.21\,\mathrm{mW}
 $$
 
-**Combined calculated LED and resistor power**
+**Combined calculated power**
 
 $$
 P_{LED+R} = 219.60 + 37.21
 $$
 
 $$
-P_{LED+R} = 256.81\ \mathrm{mW}
+P_{LED+R} = 256.81\,\mathrm{mW}
 $$
 
 This value excludes power dissipation in wiring,
@@ -936,16 +963,13 @@ connectors and other parasitic resistances.
 
 #### 9.6.8 Electrical Comparison
 
-| Parameter | 20 Ω configuration | 10 Ω configuration |
+| Parameter | 20 Ω | 10 Ω |
 |---|---:|---:|
 | LED forward voltage | 3.38 V | 3.60 V |
-| LED current | 46.0 mA | 61.0 mA |
+| Estimated LED current | 46.0 mA | 61.0 mA |
 | LED electrical power | 155.48 mW | 219.60 mW |
 | External resistor power | 42.32 mW | 37.21 mW |
-| Combined LED and resistor power | 197.80 mW | 256.81 mW |
-
-Reducing the external resistance from 20 Ω to 10 Ω
-resulted in the following calculated changes.
+| Combined power | 197.80 mW | 256.81 mW |
 
 | Parameter | Change |
 |---|---:|
@@ -954,18 +978,16 @@ resulted in the following calculated changes.
 | LED current | +32.6% |
 | LED electrical power | +41.2% |
 
-The measurements demonstrate that reducing the external
-series resistance does not produce a proportional increase
-in LED current.
-
-The readings alone cannot separate the effects of the LED current–voltage curve, supply variation and wiring losses.
+The readings alone cannot separate the effects of
+the LED current-voltage curve, supply variation
+and wiring losses.
 
 #### 9.6.9 Voltage Balance and Parasitic Resistance
 
-The recorded voltage drops do not account for the complete
-nominal supply voltage.
+The recorded voltage drops do not account for
+the complete nominal supply voltage.
 
-| Parameter | 20 Ω configuration | 10 Ω configuration |
+| Parameter | 20 Ω | 10 Ω |
 |---|---:|---:|
 | Nominal supply voltage | 5.00 V | 5.00 V |
 | LED forward voltage | 3.38 V | 3.60 V |
@@ -974,8 +996,8 @@ nominal supply voltage.
 | Difference from nominal supply | 0.70 V | 0.79 V |
 
 Assuming an actual supply voltage of exactly 5.00 V,
-the remaining voltage difference would correspond to
-the following additional series resistance.
+the remaining voltage difference would correspond
+to the following additional series resistance.
 
 $$
 R_{additional} =
@@ -987,28 +1009,28 @@ $$
 | 20 Ω | 15.22 Ω |
 | 10 Ω | 12.95 Ω |
 
-These values are estimates based on the nominal supply
-voltage.
+These values are estimates based on the nominal
+supply voltage.
 
-The actual supply voltage was not recorded simultaneously
-with the final measurements.
+The actual supply voltage was not recorded
+simultaneously with the final measurements.
 
-Several factors could contribute.
+Possible contributing factors include:
 
-- Breadboard contact resistance.
-- Temporary cable connections.
-- Connector contact resistance.
-- Supply voltage variation under load.
-- Measurement uncertainty.
-- Resistor tolerance.
+- Breadboard contact resistance
+- Temporary cable connections
+- Connector contact resistance
+- Supply voltage variation under load
+- Measurement uncertainty
+- Resistor tolerance
 
-The additional resistance must not be considered a reliable
-or intentional current-limiting component.
+The additional resistance must not be considered
+a reliable or intentional current-limiting component.
 
 > [!WARNING]
-> Replacing the temporary breadboard assembly with soldered
-> connections or low-resistance wiring may significantly
-> increase the LED operating current.
+> Replacing the temporary breadboard assembly with
+> soldered connections or low-resistance wiring may
+> significantly increase the LED operating current.
 >
 > The final current-limiting circuit must be recalculated
 > and verified after changing the wiring configuration.
@@ -1023,7 +1045,7 @@ or intentional current-limiting component.
 | 20 Ω | Increased overall brightness |
 | 10 Ω | Improved overall brightness |
 
-The extended tests produced these observations.
+The extended tests produced the following observations.
 
 - Increasing LED current improved overall brightness.
 - One side of the display remained visibly darker.
@@ -1031,53 +1053,41 @@ The extended tests produced these observations.
 - The complete display area remained illuminated.
 - No complete loss of illumination was observed.
 
-The brightness difference between opposite sides could
-not be eliminated by increasing the total LED current
-within the tested range.
+The brightness difference between opposite sides
+could not be eliminated by increasing the total
+LED current within the tested range.
 
-The root cause remains undetermined.
+#### 9.6.11 Retained Experimental Configuration
 
-#### 9.6.11 Current Experimental Configuration
-
-The following configuration was retained for subsequent
-supervised development tests.
-
-| Parameter | Current experimental configuration |
+| Parameter | Configuration |
 |---|---|
 | Supply | Nominal 5 V DC |
 | Connection | Original external backlight cable |
 | External series resistor | 10 Ω |
-| LED forward voltage | 3.60 V |
-| Calculated LED current | 61.0 mA |
+| Recorded LED forward voltage | 3.60 V |
+| Estimated LED current | 61.0 mA |
 | LED electrical power | 219.60 mW |
 | External resistor dissipation | 37.21 mW |
 | CN1 pin 19 | Disconnected |
-| CN1 pin 20 | Disconnected |
+| CN1 pin 20 | Disconnected during BACKLIGHT-005 |
 | Brightness | Satisfactory for initial testing |
 | Illumination uniformity | Uneven |
 | Continuous operation qualification | Pending |
 
-The experimental configuration was retained to support
-initial LCD controller and ESP32 integration testing.
-
-Further reduction of the external series resistance was
-discontinued.
+Further reduction of the external series resistance
+was discontinued.
 
 #### 9.6.12 Test Conclusions
 
-The extended investigation established the following
-experimental findings.
+The extended investigation established that the
+backlight remained functional with external series
+resistance values between 50 Ω and 10 Ω.
 
-- The backlight remained functional with external series
-  resistance values between 50 Ω and 10 Ω.
-- A calculated LED current of approximately 61 mA was
-  achieved in the final temporary configuration.
-- LED forward voltage increased with operating current
-  between the two recorded measurement points.
-- Overall brightness improved.
-- Uneven illumination remained present.
-- Additional voltage losses within the test setup
-  require further investigation.
+An estimated current of approximately 61 mA was
+obtained in the temporary 10 Ω configuration.
+
+Overall brightness improved, while uneven illumination
+remained present.
 
 The following parameters remain unverified.
 
@@ -1090,24 +1100,108 @@ The following parameters remain unverified.
 - Suitability of a 10 Ω resistor in the final circuit.
 - Original backlight driver specifications.
 
-> [!IMPORTANT]
-> The recorded 61 mA operating point represents an
-> experimental measurement under the existing temporary
-> wiring conditions.
->
-> The 10 Ω resistor value has not been qualified for
-> permanent operation or use in a production circuit.
-
 **Overall result — Functional verification passed.**
 
-Continuous operation and final electrical dimensioning
-remain pending.
+### 9.7 ESP32 Prototype Integration
+
+#### Test ID: BACKLIGHT-006
+
+#### 9.7.1 Objective
+
+Document the integration of the previously tested
+backlight configuration into the ESP32-controlled
+LCD prototype.
+
+#### 9.7.2 Hardware Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Hardware revision | V0.0.2 |
+| Firmware revision | V0.0.7 |
+| ESP32 supply | USB-C |
+| LCD supply | External +5 V |
+| Backlight supply | External +5 V |
+| External resistor | R1 – 10 Ω |
+| Positive connection | Original red wire |
+| Negative connection | Original black wire |
+| CN1 pin 19 | Unconnected |
+| CN1 pin 20 | Connected to contrast circuit |
+| Contrast adjustment | PR1 100 kΩ and R2 10 kΩ |
+| Brightness control | Fixed |
+
+#### 9.7.3 Integrated Power Distribution
+
+```mermaid
+flowchart TD
+    PSU["External +5 V Supply"]
+    LCD["LCD Logic"]
+    R1["External R1 10 Ω"]
+    LED["LED Backlight"]
+    GND["Common Ground"]
+    ESP["ESP32 DevKit V1"]
+    USB["USB-C Supply"]
+    VEE["CN1.20 VEE"]
+    PR["Contrast Adjustment"]
+
+    PSU --> LCD
+    PSU --> R1
+    R1 -->|Red wire A| LED
+    LED -->|Black wire K| GND
+
+    USB --> ESP
+    ESP --- GND
+    LCD --- GND
+    PSU --- GND
+
+    LCD --> VEE
+    VEE --> PR
+    PR -->|CN1.4 V0| LCD
+    PR --- GND
+```
+
+#### 9.7.4 Functional Results
+
+| Function | Result |
+|---|---|
+| External backlight operation | PASS |
+| LCD controller communication | PASS |
+| Display memory write/read | PASS |
+| Text rendering | PASS |
+| Graphics rendering | PASS |
+| Manual contrast adjustment | PASS |
+| Software brightness control | Not implemented |
+| Continuous operation qualification | Pending |
+
+The backlight is operated independently of the
+ESP32 firmware.
+
+The display is also readable without backlight
+illumination under suitable ambient lighting.
+
+Successful contrast adjustment was achieved independently
+of the backlight supply configuration.
+
+#### 9.7.5 Measurement Limitations
+
+The approximately 61 mA operating point originates
+from BACKLIGHT-005.
+
+A repeated electrical characterization with the
+complete ESP32 interface, initialized LCD controller
+and final contrast adjustment remains pending.
+
+#### 9.7.6 Result
+
+**PASS — Functional prototype integration established.**
+
+Further electrical and thermal qualification is required
+before transferring the circuit to a dedicated PCB.
+
+---
 
 ## 10. Electrical Power Calculations
 
-### 10.1 LED Power Dissipation
-
-The approximate electrical power delivered to the LED assembly is given by the following equation.
+### 10.1 LED Electrical Power
 
 $$
 P_{LED} = V_{LED} \times I_{LED}
@@ -1115,17 +1209,13 @@ $$
 
 ### 10.2 External Resistor Power Dissipation
 
-The power dissipated by the external series resistor is given by the following equation.
-
 $$
 P_R = I_{LED}^2 \times R
 $$
 
 ### 10.3 Calculated Power Consumption
 
-The first three rows use the nominal 5.00 V supply and assume negligible wiring losses. The last two use a measured voltage drop across one nominal 10 Ω resistor. Each row describes a test using the original A/K cable.
-
-| External resistance | LED power | External resistor power | Combined LED and resistor power |
+| External resistance | LED power | Resistor power | Combined power |
 |---:|---:|---:|---:|
 | 330 Ω | 18.86 mW | 16.59 mW | 35.45 mW |
 | 220 Ω | 28.19 mW | 23.63 mW | 51.82 mW |
@@ -1133,65 +1223,122 @@ The first three rows use the nominal 5.00 V supply and assume negligible wiring 
 | 20 Ω | 155.48 mW | 42.32 mW | 197.80 mW |
 | 10 Ω | 219.60 mW | 37.21 mW | 256.81 mW |
 
-The combined power excludes all losses outside the LED assembly and external resistors. Rounding reflects the calculation and does not indicate instrument accuracy.
+The first three rows use the nominal 5.00 V supply
+and assume negligible wiring losses.
+
+The last two rows use a measured voltage drop
+across one nominal 10 Ω resistor.
+
+The combined power excludes all losses outside
+the LED assembly and external resistors.
+
+Rounding reflects the calculation and does not
+indicate instrument accuracy.
 
 ### 10.4 Current Experimental Operating Point
 
-The initial 100 Ω setup served as a baseline. The latest bench configuration comes from BACKLIGHT-005, section 9.6.7.
-
-| Parameter | Latest bench observation |
+| Parameter | Bench observation |
 |---|---|
-| Connection | Original red A and black K wires |
-| CN1 pins 19 and 20 | Both disconnected |
+| Connection | Original A/K cable |
+| External resistor | 10 Ω |
 | Supply | Nominal 5 V DC |
-| External series resistor | 10 Ω |
-| Measured voltage across A/K | 3.60 V |
-| Measured voltage across the resistor | 0.610 V |
-| Estimated LED current | 61 mA |
-| Total power drawn from supply | Unverified |
+| Measured A/K voltage | 3.60 V |
+| Measured resistor voltage | 0.610 V |
+| Estimated current | 61 mA |
+| Total supply power | Unverified |
 
-The two voltage readings add up to 4.21 V. The difference from the nominal supply is 0.79 V. The supply voltage under load was not recorded at this operating point. Repeat the measurements after any wiring change before assessing continuous operation.
+The recorded voltage readings add up to 4.21 V.
+
+The difference from the nominal supply is 0.79 V.
+
+The supply voltage under load was not recorded
+simultaneously at this operating point.
+
+### 10.5 Implications for PCB Development
+
+The use of a low-resistance PCB connection may
+reduce the additional voltage losses present in
+the breadboard configuration.
+
+For an illustrative constant LED forward voltage
+of 3.60 V, a 5.00 V supply and a 10 Ω series resistor:
+
+$$
+I = \frac{5.00-3.60}{10}
+$$
+
+$$
+I = 140\,\mathrm{mA}
+$$
+
+This simplified calculation assumes a constant
+LED forward voltage and negligible additional losses.
+
+The actual forward voltage will change with current
+and temperature.
+
+The result illustrates why the experimentally tested
+10 Ω resistor cannot automatically be transferred
+to a permanent PCB design.
+
+---
 
 ## 11. LED Forward Voltage Characteristics
 
-| External resistance | Estimated LED current | Measured A/K voltage | Basis for current estimate |
-|---:|---:|---:|---|
-| 330 Ω | 7.09 mA | 2.66 V | Nominal supply minus A/K voltage |
-| 220 Ω | 10.36 mA | 2.72 V | Nominal supply minus A/K voltage |
-| 100 Ω | 21.60 mA | 2.84 V | Nominal supply minus A/K voltage |
-| 20 Ω | 46.0 mA | 3.38 V | 0.460 V across one 10 Ω resistor |
-| 10 Ω | 61.0 mA | 3.60 V | 0.610 V across one 10 Ω resistor |
+| External resistance | Estimated LED current | Measured A/K voltage |
+|---:|---:|---:|
+| 330 Ω | 7.09 mA | 2.66 V |
+| 220 Ω | 10.36 mA | 2.72 V |
+| 100 Ω | 21.60 mA | 2.84 V |
+| 20 Ω | 46.0 mA | 3.38 V |
+| 10 Ω | 61.0 mA | 3.60 V |
 
-Higher estimated current coincided with higher measured A/K voltage. The first three estimates may overstate current because they assign the entire remaining supply voltage to the external resistor. The last two estimates depend on the resistance of the individual component.
+Higher estimated current coincided with higher
+measured A/K voltage.
 
-These observations do not establish a calibrated current–voltage curve, a maximum current or the operating point for a direct 5 V feed through CN1 pin 19.
+The first three estimates may overstate current
+because they assign the entire remaining nominal
+supply voltage to the external resistor.
+
+The last two estimates depend on the resistance
+of the individual measured component.
+
+These observations do not establish a calibrated
+current-voltage curve, a maximum current or the
+operating point for a direct 5 V feed through
+CN1 pin 19.
+
+---
 
 ## 12. Uneven Illumination Investigation
 
-**Test ID: BACKLIGHT-003**
+### Test ID: BACKLIGHT-003
 
 ### 12.1 Initial Observation
 
-During operation with a 100 Ω external series resistor, the display exhibited uneven illumination.
+During operation with a 100 Ω external series resistor,
+the display exhibited uneven illumination.
 
-One side of the display appeared noticeably brighter than the opposite side.
+One side of the display appeared noticeably brighter
+than the opposite side.
 
-The difference was visible from both the front and rear of the display assembly.
+The difference was visible from both the front
+and rear of the display assembly.
 
 ### 12.2 Visual Inspection
 
-The following observations were recorded.
+- Uneven brightness across the display surface.
+- Increased light emission near one PCB edge.
+- Reduced light emission near the opposite PCB edge.
+- Visible illumination across the complete display area.
 
-- Uneven brightness across the display surface
-- Increased light emission near one PCB edge
-- Reduced light emission near the opposite PCB edge
-- Visible illumination across the complete display area
-
-The LED assembly remained functional throughout the recorded tests.
+The LED assembly remained functional throughout
+the recorded tests.
 
 ### 12.3 Electrical Measurement Points
 
-Four accessible solder connections were identified near the opposite edges of the PCB.
+Four accessible solder connections were identified
+near the opposite edges of the PCB.
 
 Two measurement points were located on each side.
 
@@ -1204,29 +1351,32 @@ The black backlight wire was used as the voltage reference.
 | Dimmer side – upper terminal | 2.8 V |
 | Dimmer side – lower terminal | 0.0 V |
 
-The terminal polarity was mirrored between the opposite sides.
+The terminal polarity was mirrored between
+the opposite sides.
 
 ### 12.4 Continuity Measurements
-
-The power supply was disconnected before performing resistance measurements.
 
 | Connection | Resistance |
 |---|---:|
 | Brighter side upper → Dimmer side lower | 0.3 Ω |
 | Brighter side lower → Dimmer side upper | 0.3 Ω |
 
-The measured resistance confirms low-resistance connections between corresponding opposite-side terminals.
+The power supply was disconnected before performing
+resistance measurements.
+
+The measured resistance confirms low-resistance
+connections between corresponding opposite-side terminals.
 
 ### 12.5 Reconstructed Electrical Relationship
 
 ```mermaid
 flowchart TD
-    A["Positive LED supply"]
-    K["Negative LED supply"]
-    B1["Brighter side lower terminal"]
-    B2["Brighter side upper terminal"]
-    D1["Dimmer side upper terminal"]
-    D2["Dimmer side lower terminal"]
+    A["Positive LED Supply"]
+    K["Negative LED Supply"]
+    B1["Brighter Side Lower Terminal"]
+    B2["Brighter Side Upper Terminal"]
+    D1["Dimmer Side Upper Terminal"]
+    D2["Dimmer Side Lower Terminal"]
 
     A --- B1
     A --- D1
@@ -1234,37 +1384,47 @@ flowchart TD
     K --- D2
 ```
 
-The diagram illustrates the measured electrical continuity.
-
-The number of internal LED strings, individual LED connections and optical construction remain unknown.
+The number of internal LED strings, individual LED
+connections and optical construction remain unknown.
 
 ### 12.6 Interpretation
 
-The measured voltages and continuity readings establish that both sides have access to approximately the same supply potentials.
+Both sides have access to approximately the same
+supply potentials.
 
-A complete interruption of either measured supply path is therefore unlikely.
+A complete interruption of either measured supply
+path is therefore unlikely.
 
-Equal terminal voltages do not establish equal current distribution between individual LED branches.
+Equal terminal voltages do not establish equal current
+distribution between individual LED branches.
 
-The current through each internal LED branch has not been measured independently.
+The current through each internal LED branch has
+not been measured independently.
 
 ### 12.7 Follow-up at Higher Current
 
-In BACKLIGHT-005 the display appeared brighter at the 10 Ω setting than at 20 Ω. One side remained visibly darker. No fixed-exposure comparison or luminance measurement was available to quantify the difference.
+During BACKLIGHT-005 the display appeared brighter
+at the 10 Ω setting than at 20 Ω.
+
+One side remained visibly darker.
+
+No fixed-exposure comparison or calibrated luminance
+measurement was available to quantify the difference.
+
+---
 
 ## 13. Potential Causes of Uneven Illumination
 
-Several possible explanations remain under consideration.
-
 ### 13.1 Unequal LED Current Distribution
 
-Parallel LED branches may exhibit different forward voltage characteristics.
+Parallel LED branches may exhibit different forward
+voltage characteristics.
 
-Small differences in individual LED characteristics can result in unequal current distribution.
+Small differences in individual LED characteristics
+can result in unequal current distribution.
 
-This effect may become visible at relatively low total operating currents.
-
-The internal LED topology must be established before this hypothesis can be confirmed.
+The internal LED topology must be established before
+this hypothesis can be confirmed.
 
 ### 13.2 LED Aging
 
@@ -1272,29 +1432,27 @@ The display PCB carries a 201407A date marking.
 
 The operating history of the recovered display is unknown.
 
-Aging could affect the assembly in several ways.
+Aging could affect:
 
-- Reduced luminous output
-- Changes in forward voltage
-- Unequal brightness degradation
-- Changes in optical efficiency
-- Increased internal contact resistance
+- Luminous output
+- Forward voltage
+- Brightness degradation
+- Optical efficiency
+- Internal contact resistance
 
 No specific aging-related failure has been confirmed.
 
 ### 13.3 Partial LED Failure
 
-An individual LED or internal branch may have failed while the remaining backlight continues to operate.
+An individual LED or internal branch may have failed
+while the remaining backlight continues to operate.
 
-The electrical continuity of the external terminals cannot exclude an internal LED failure.
-
-Further investigation would require additional access to the backlight assembly.
+Electrical continuity of the external terminals
+cannot exclude an internal LED failure.
 
 ### 13.4 Optical Light-Guide Characteristics
 
-The observed brightness distribution may originate from the optical construction of the display.
-
-Several factors could contribute.
+Possible contributing factors include:
 
 - Edge-mounted LED placement
 - Light-guide geometry
@@ -1308,9 +1466,13 @@ The optical assembly has not been disassembled.
 
 ### 13.5 Operation Below Nominal Current
 
-The initial 100 Ω test gave an estimated 21.6 mA. The latest 10 Ω test gave approximately 61 mA. The brightness difference persisted at both settings. The intended current is unknown, so the observations cannot establish whether either setting falls below the design current.
+The initial 100 Ω test gave an estimated 21.6 mA.
 
-The 7.5 Ω network provides an alternative supply path. Its resistance alone cannot establish the intended supply voltage or the rated backlight current.
+The subsequent 10 Ω test gave approximately 61 mA.
+
+The brightness difference persisted at both settings.
+
+The intended current remains unknown.
 
 ### 13.6 Current Assessment
 
@@ -1326,9 +1488,15 @@ The 7.5 Ω network provides an alternative supply path. Its resistance alone can
 
 The root cause of the uneven illumination remains unresolved.
 
+---
+
 ## 14. Experimental Operating Limits
 
-The manufacturer’s LED current rating remains unknown. Neither the 61 mA estimate nor the hypothetical resistor power limit in section 5.3 establishes a safe continuous LED current.
+The manufacturer-rated LED current remains unknown.
+
+Neither the 61 mA estimate nor the hypothetical
+resistor power limit establishes a safe continuous
+LED current.
 
 The following parameters remain unknown.
 
@@ -1342,20 +1510,27 @@ The following parameters remain unknown.
 - Original external current regulation method
 - Original brightness control implementation
 
-The existing experimental measurements must not be interpreted as manufacturer-approved operating specifications.
-
 > [!WARNING]
-> Do not connect the external backlight cable directly to a 5 V supply.
+> Do not connect the external backlight cable directly
+> to a 5 V supply.
 >
-> The onboard resistor network did not provide measurable current limitation during the external cable test.
+> The onboard resistor network did not provide
+> measurable current limitation during the external
+> cable test.
 >
-> Additional current characterization requires a controlled current source or a suitable current-limited laboratory power supply.
+> Additional current characterization requires a
+> controlled current source or a suitable current-limited
+> laboratory power supply.
+
+---
 
 ## 15. Proposed ESP32 Brightness Control
 
-A future implementation may use pulse-width modulation to provide software-controlled backlight brightness.
+A future implementation may use pulse-width modulation
+to provide software-controlled backlight brightness.
 
-The backlight must be driven through an appropriate external switching stage.
+The backlight must be driven through an appropriate
+external switching stage.
 
 The ESP32 GPIO will provide the control signal.
 
@@ -1364,27 +1539,32 @@ The ESP32 GPIO will provide the control signal.
 ```mermaid
 flowchart TD
     PSU["External 5 V"]
-    RES["Current-limiting resistor"]
-    LED["LED backlight"]
-    MOS["Logic-level N-channel MOSFET"]
-    GND["Common ground"]
-    ESP["ESP32 PWM output"]
-    GATE["Gate resistor"]
-    PULL["Gate pull-down resistor"]
+    RES["Current Limiting"]
+    LED["LED Backlight"]
+    MOS["Logic-Level N-Channel MOSFET"]
+    GND["Common Ground"]
+    ESP["ESP32 PWM Output"]
+    GATE["Gate Resistor"]
+    NODE["MOSFET Gate"]
+    PULL["Gate Pull-Down Resistor"]
 
     PSU --> RES
     RES --> LED
     LED --> MOS
     MOS --> GND
+
     ESP --> GATE
-    GATE --> MOS
-    GATE --- PULL
+    GATE --> NODE
+    NODE --> MOS
+    NODE --- PULL
     PULL --- GND
 ```
 
 The proposed circuit uses low-side switching.
 
-The LED cathode connection and any additional ground paths must be verified before implementing this configuration.
+The LED cathode connection and any additional ground
+paths must be verified before implementing this
+configuration.
 
 ### 15.2 Proposed Features
 
@@ -1399,18 +1579,49 @@ The LED cathode connection and any additional ground paths must be verified befo
 
 ### 15.3 Implementation Requirements
 
-- MOSFET suitable for 3.3 V gate drive
-- Defined gate potential during ESP32 startup
-- External LED current limitation
-- Common ground reference
-- Verified LED peak current
-- Suitable PWM frequency
-- Verification of switching behavior
-- Evaluation of visible flicker
+- MOSFET suitable for 3.3 V gate drive.
+- Defined gate potential during ESP32 startup.
+- External LED current limitation.
+- Common ground reference.
+- Verified LED peak current.
+- Suitable PWM frequency.
+- Verification of switching behavior.
+- Evaluation of visible flicker.
 
-PWM brightness control does not eliminate the requirement for LED current limitation.
+PWM brightness control does not eliminate the
+requirement for LED current limitation.
 
-The instantaneous LED current must remain within the permissible operating range.
+The instantaneous LED current must remain within
+the permissible operating range.
+
+### 15.4 Alternative Constant-Current Driver
+
+A dedicated constant-current LED driver may be evaluated
+during PCB development.
+
+Potential advantages include:
+
+- Reduced sensitivity to supply voltage variations.
+- Defined LED operating current.
+- Reduced influence of wiring resistance.
+- Improved brightness repeatability.
+- Optional integrated PWM dimming.
+- Improved thermal management.
+
+Driver selection remains pending until suitable
+LED operating parameters have been established.
+
+### 15.5 Current Firmware Status
+
+Firmware V0.0.7 does not implement electronic
+backlight control.
+
+No ESP32 GPIO is currently assigned to the backlight.
+
+The backlight remains externally powered at
+fixed brightness.
+
+---
 
 ## 16. Planned Additional Measurements
 
@@ -1425,13 +1636,15 @@ The instantaneous LED current must remain within the permissible operating range
 - [x] Verify opposite-side voltage distribution.
 - [x] Verify opposite-side electrical continuity.
 - [x] Verify CN1 pin 19 operation with external current limiting.
-- [x] Estimate current from the voltage across a single 10 Ω resistor.
+- [x] Estimate current from a measured 10 Ω resistor voltage.
 - [x] Record the 20 Ω and 10 Ω A/K test results.
+- [x] Integrate the backlight into hardware V0.0.2.
 - [ ] Measure LED current directly.
 - [ ] Record loaded supply, resistor and A/K voltages under stable conditions.
+- [ ] Repeat measurements with the complete prototype operating.
 - [ ] Locate voltage losses along the supply and return leads.
 - [ ] Recheck current after replacing temporary connections.
-- [ ] Validate the permanent current limiter and thermal behavior.
+- [ ] Validate permanent current limiting and thermal behavior.
 - [ ] Determine the internal LED configuration.
 - [ ] Establish the rated operating current.
 - [ ] Evaluate temperature-dependent current variation.
@@ -1439,6 +1652,7 @@ The instantaneous LED current must remain within the permissible operating range
 ### 16.2 Optical Characterization
 
 - [x] Compare illumination visually at 20 Ω and 10 Ω.
+- [x] Verify backlight operation during ESP32 development.
 - [ ] Record photographs under controlled lighting conditions.
 - [ ] Compare brightness distribution at verified operating currents.
 - [ ] Evaluate brightness uniformity using fixed camera exposure.
@@ -1447,34 +1661,88 @@ The instantaneous LED current must remain within the permissible operating range
 
 ### 16.3 ESP32 Integration
 
+- [x] Establish fixed-brightness prototype operation.
+- [x] Verify independence of backlight and contrast adjustment.
 - [ ] Select a suitable switching transistor.
+- [ ] Evaluate a constant-current LED driver.
 - [ ] Design the PWM control circuit.
+- [ ] Assign a suitable ESP32 GPIO.
 - [ ] Verify switching behavior.
 - [ ] Implement firmware brightness control.
 - [ ] Measure power consumption at different brightness levels.
 - [ ] Perform extended operating tests.
 
+### 16.4 PCB Development
+
+- [ ] Establish a reproducible LED operating point.
+- [ ] Determine the required current-limiting method.
+- [ ] Verify resistor power dissipation.
+- [ ] Evaluate component thermal margins.
+- [ ] Verify LED cathode isolation.
+- [ ] Provide suitable backlight measurement points.
+- [ ] Validate operation with permanent low-resistance connections.
+
+---
+
 ## 17. Current Conclusions
 
-### Confirmed Findings
+### 17.1 Test Summary
 
-- BACKLIGHT-001 verified the external cable polarity. The red wire connects to A and the black wire to K. With both optional CN1 pads disconnected, R17 and R18 showed no measurable drop. The cable requires external current limiting.
-- BACKLIGHT-002 established the 100 Ω baseline of 2.84 V across A/K and an estimated 21.6 mA at a nominal 5 V.
-- BACKLIGHT-003 found low resistance between corresponding terminals on opposite edges. One side remained darker.
-- BACKLIGHT-004 verified that CN1 pin 19 feeds A through R17 and R18. The two nominal 15 Ω resistors form a 7.5 Ω parallel network. The test used additional series resistance and K as the return. Pin 20 remained disconnected.
-- BACKLIGHT-005 recorded 3.38 V across A/K at an estimated 46 mA and 3.60 V at an estimated 61 mA. Overall brightness improved, but the difference between sides persisted.
+| Test ID | Description | Result |
+|---|---|---|
+| BACKLIGHT-001 | External cable current path | Verified |
+| BACKLIGHT-002 | Initial resistance and voltage series | Completed |
+| BACKLIGHT-003 | Uneven illumination investigation | Partially resolved |
+| BACKLIGHT-004 | Alternative CN1 pin 19 supply | Verified |
+| BACKLIGHT-005 | Extended current characterization | Completed under bench conditions |
+| BACKLIGHT-006 | ESP32 prototype integration | PASS |
 
-### Interpretation
+### 17.2 Confirmed Findings
 
-The measured dimensions are consistent with 1206 resistors. Their exact power rating remains unknown. Contact resistance may explain part of the observed voltage losses. The original host circuit was unavailable for comparison.
+- The red backlight wire connects to the LED anode.
+- The black backlight wire connects to the LED cathode.
+- The onboard R17 and R18 resistors are nominally 15 Ω each.
+- Both onboard resistors form a 7.5 Ω parallel network.
+- CN1 pin 19 provides an alternative positive backlight feed.
+- The onboard resistor network is bypassed by the external A/K cable.
+- CN1 pin 20 provides the negative contrast supply.
+- External current limitation is used with the A/K cable.
+- An estimated 61 mA was obtained during BACKLIGHT-005.
+- A 10 Ω external resistor was retained for prototype testing.
+- The backlight was successfully integrated into hardware V0.0.2.
+- Uneven illumination persisted during characterization.
 
-### Unverified Findings
+### 17.3 Current Prototype Configuration
 
-- Manufacturer ratings, original driver and intended voltage at pin 19.
-- Function of CN1 pin 20 and optional jumper settings.
-- Internal LED topology, branch currents and cause of uneven illumination.
-- Current repeatability with permanent wiring and suitability of the 10 Ω resistor.
-- Thermal stability, continuous operation and PWM control.
+| Parameter | Configuration |
+|---|---|
+| Supply | External +5 V nominal |
+| Positive connection | Red A wire |
+| Negative connection | Black K wire |
+| External series resistor | R1 – 10 Ω |
+| CN1 pin 19 | Unconnected |
+| CN1 pin 20 | Contrast supply |
+| Brightness control | Fixed |
+| Firmware control | None |
+| Functional operation | PASS |
+| Continuous operation qualification | Pending |
+
+### 17.4 Unverified Findings
+
+- Manufacturer-rated LED operating current.
+- Maximum permissible continuous and pulsed current.
+- Original backlight driver implementation.
+- Intended supply voltage at CN1 pin 19.
+- Optional jumper configuration.
+- Internal LED topology.
+- Individual LED branch currents.
+- Root cause of uneven illumination.
+- Current repeatability with permanent wiring.
+- Suitability of the 10 Ω resistor for PCB implementation.
+- Long-term thermal stability.
+- Electronic brightness control.
+
+---
 
 ## 18. Related Documentation
 
@@ -1487,8 +1755,29 @@ The measured dimensions are consistent with 1206 resistors. Their exact power ra
 - [ESP32 Integration](esp32-integration.md)
 - [Test Results](test-results.md)
 
+### Hardware Documentation
+
+- [Hardware Test Setup V0.0.2 – PDF](../hardware/schematics/ESP32-Nely-Hardware-Test-Setup-V0.0.2.pdf)
+- [Hardware Test Setup V0.0.2 – PNG](../hardware/schematics/ESP32-Nely-Hardware-Test-Setup-V0.0.2.png)
+
+### Firmware
+
+- [GPIO Definitions](../firmware/Nely_ESP32/include/pins.h)
+- [Diagnostic Firmware](../firmware/Nely_ESP32/src/main.cpp)
+- [PlatformIO Configuration](../firmware/Nely_ESP32/platformio.ini)
+
 ---
 
-**Backlight operation verified under bench conditions.**
+**Investigation status:** Functional backlight integration verified.
 
-Nominal operating current, illumination uniformity and electronic brightness control remain under investigation.
+**Hardware revision:** V0.0.2
+
+**Firmware revision:** V0.0.7
+
+**Experimental series resistance:** 10 Ω
+
+**Previously estimated operating current:** 61 mA
+
+**Brightness control:** Fixed
+
+**Last updated:** 2026-12-31
